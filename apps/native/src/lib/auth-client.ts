@@ -21,7 +21,7 @@ import { getServerUrl } from "@/lib/server-url";
 type ExpoCookiePlugin = {
   id: "expo";
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  getActions: (...args: any[]) => { getCookie: () => string };
+  getActions: (...args: any[]) => { getCookie: () => Promise<string> };
 };
 
 /**
@@ -52,6 +52,6 @@ export const authClient = createAuthClient({
  * Expo plugin, but the tRPC client is a separate `fetch` and has to be handed the
  * stored cookie explicitly.
  */
-export function getStoredCookie(): string {
+export function getStoredCookie(): Promise<string> {
   return authClient.getCookie();
 }

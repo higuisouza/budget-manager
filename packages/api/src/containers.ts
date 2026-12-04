@@ -9,6 +9,7 @@ import { DashboardRepository, DashboardService } from "./modules/dashboard";
 import { RecurringRepository, RecurringService } from "./modules/recurring";
 import { TransactionRepository, TransactionService } from "./modules/transaction";
 import { WalletRepository, WalletService } from "./modules/wallet";
+import { McpAccessRepository } from "./mcp/repository";
 
 const walletRepository = new WalletRepository(db);
 const categoryRepository = new CategoryRepository(db);
@@ -17,6 +18,7 @@ const dashboardRepository = new DashboardRepository(db);
 const creditCardRepository = new CreditCardRepository(db);
 const recurringRepository = new RecurringRepository(db);
 const budgetRepository = new BudgetRepository(db);
+export const mcpAccessRepository = new McpAccessRepository(db);
 
 const walletService = new WalletService(walletRepository);
 const categoryService = new CategoryService(categoryRepository);

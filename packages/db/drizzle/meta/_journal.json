@@ -78,6 +78,13 @@
       "when": 1786146288539,
       "tag": "0010_illegal_swarm",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796414118101,
+      "tag": "0011_oauth_provider",
+      "breakpoints": true
     }
   ]
 }

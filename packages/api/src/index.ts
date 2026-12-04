@@ -47,6 +47,7 @@ const t = initTRPC.context<Context>().create({
 
 export const router = t.router;
 export const middleware = t.middleware;
+export const createCallerFactory = t.createCallerFactory;
 
 const mapDomainErrors = t.middleware(async ({ ctx, next }) => {
   const result = await next();

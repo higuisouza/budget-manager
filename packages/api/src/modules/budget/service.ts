@@ -17,6 +17,16 @@ import { budgetEndsOn, budgetMonths } from "./schedule";
 export class BudgetService {
   constructor(private readonly repository: BudgetRepository) {}
 
+  async getById({ id, userId }: { id: string; userId: string }) {
+    const existing = await this.repository.findById({ id, userId });
+
+    if (!existing) {
+      throw new NotFoundError("error.notFound.budget");
+    }
+
+    return existing;
+  }
+
   async getAll({
     userId,
     limit,

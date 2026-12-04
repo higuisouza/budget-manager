@@ -7,7 +7,7 @@ import { useForm } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 
-import { authClient } from "@/lib/auth-client";
+import { authClient, isOAuthAuthorizationInProgress } from "@/lib/auth-client";
 import { invalidateSessionCache } from "@/lib/session";
 
 import Loader from "./loader";
@@ -40,6 +40,9 @@ export default function SignUpForm({
         {
           onSuccess: () => {
             invalidateSessionCache();
+            if (isOAuthAuthorizationInProgress()) {
+              return;
+            }
             void navigate({
               to: "/dashboard",
             });

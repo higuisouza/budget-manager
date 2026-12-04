@@ -29,3 +29,35 @@ export async function createContext({ context }: CreateContextOptions) {
 }
 
 export type Context = Awaited<ReturnType<typeof createContext>>;
+
+type AuthenticatedSession = NonNullable<Context["session"]>;
+
+export function createTokenContext({
+  user,
+  grantId,
+  expiresAt,
+}: {
+  user: AuthenticatedSession["user"];
+  grantId: string;
+  expiresAt: Date;
+}): Context {
+  const now = new Date();
+
+  return {
+    session: {
+      user,
+      session: {
+        id: grantId,
+        token: "",
+        userId: user.id,
+        expiresAt,
+        createdAt: now,
+        updatedAt: now,
+        ipAddress: null,
+        userAgent: null,
+      },
+    },
+    services,
+    locale: toLocale(user.preferredLocale),
+  };
+}

@@ -12,6 +12,7 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@better-auth/oauth-provider": "1.7.29",
     "@budget-manager/api": "workspace:*",
     "@budget-manager/client": "workspace:*",
     "@budget-manager/env": "workspace:*",

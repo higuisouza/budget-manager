@@ -11,6 +11,15 @@ import {
 } from "./validators";
 
 export const budgetRouter = router({
+  getById: protectedProcedure
+    .input(BudgetIdInput)
+    .query(async ({ input, ctx }) => {
+      return await ctx.services.budget.getById({
+        id: input.id,
+        userId: ctx.session.user.id,
+      });
+    }),
+
   getAll: protectedProcedure
     .input(ListBudgetsInput)
     .query(async ({ input, ctx }) => {

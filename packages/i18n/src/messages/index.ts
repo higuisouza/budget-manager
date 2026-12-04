@@ -7,6 +7,7 @@ import { dashboard } from "./dashboard";
 import { dates } from "./dates";
 import { enums } from "./enums";
 import { errors } from "./errors";
+import { mcp } from "./mcp";
 import { nav } from "./nav";
 import { onboarding } from "./onboarding";
 import { pagination } from "./pagination";
@@ -33,6 +34,7 @@ export const messages = {
   ...dates,
   ...enums,
   ...errors,
+  ...mcp,
   ...nav,
   ...onboarding,
   ...pagination,

@@ -18,6 +18,16 @@ export class RecurringService {
     private readonly creditCards: CreditCardService,
   ) {}
 
+  async getById({ id, userId }: { id: string; userId: string }) {
+    const existing = await this.repository.findById({ id, userId });
+
+    if (!existing) {
+      throw new NotFoundError("error.notFound.recurring");
+    }
+
+    return existing;
+  }
+
   async getAll({
     userId,
     limit,

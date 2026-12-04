@@ -13,6 +13,16 @@ import type {
 export class CreditCardService {
   constructor(private readonly repository: CreditCardRepository) {}
 
+  async getById({ id, userId }: { id: string; userId: string }) {
+    const existing = await this.repository.findById({ id, userId });
+
+    if (!existing) {
+      throw new NotFoundError("error.notFound.creditCard");
+    }
+
+    return existing;
+  }
+
   async getAll({
     userId,
     includeArchived,

@@ -14,6 +14,16 @@ import type {
 export class CategoryService {
   constructor(private readonly repository: CategoryRepository) {}
 
+  async getById({ id, userId }: { id: string; userId: string }) {
+    const existing = await this.repository.findById({ id, userId });
+
+    if (!existing) {
+      throw new NotFoundError("error.notFound.category");
+    }
+
+    return existing;
+  }
+
   async getAll({
     userId,
     includeArchived,

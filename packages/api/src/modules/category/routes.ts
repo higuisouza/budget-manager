@@ -9,6 +9,15 @@ import {
 } from "./validators";
 
 export const categoryRouter = router({
+  getById: protectedProcedure
+    .input(CategoryIdInput)
+    .query(async ({ input, ctx }) => {
+      return await ctx.services.category.getById({
+        id: input.id,
+        userId: ctx.session.user.id,
+      });
+    }),
+
   getAll: protectedProcedure
     .input(ListCategoriesInput)
     .query(async ({ input, ctx }) => {

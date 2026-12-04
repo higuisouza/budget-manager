@@ -7,6 +7,15 @@ import {
 } from "./validators";
 
 export const walletRouter = router({
+  getById: protectedProcedure
+    .input(WalletIdInput)
+    .query(async ({ input, ctx }) => {
+      return await ctx.services.wallet.getById({
+        id: input.id,
+        userId: ctx.session.user.id,
+      });
+    }),
+
   getAll: protectedProcedure
     .input(ListWalletsInput)
     .query(async ({ input, ctx }) => {

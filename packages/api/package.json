@@ -14,13 +14,17 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@better-auth/mcp": "1.7.29",
     "@budget-manager/auth": "workspace:*",
     "@budget-manager/db": "workspace:*",
     "@budget-manager/env": "workspace:*",
     "@budget-manager/i18n": "workspace:*",
+    "@budget-manager/money": "workspace:*",
     "@budget-manager/schemas": "workspace:*",
+    "@modelcontextprotocol/server": "2.4.0",
     "@trpc/client": "catalog:",
     "@trpc/server": "catalog:",
+    "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "zod": "catalog:"
   },
