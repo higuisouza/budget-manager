@@ -39,5 +39,7 @@ jobs:
       - run: bun run check-types
 
       - run: bun run lint
+        env:
+          NODE_OPTIONS: --max-old-space-size=8192
 
       - run: bun run test

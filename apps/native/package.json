@@ -10,7 +10,7 @@
     "check-types": "tsc --noEmit"
   },
   "dependencies": {
-    "@better-auth/expo": "^1.6.25",
+    "@better-auth/expo": "^1.7.29",
     "@budget-manager/api": "workspace:*",
     "@budget-manager/client": "workspace:*",
     "@budget-manager/env": "workspace:*",

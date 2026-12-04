@@ -10,6 +10,16 @@ import type {
 export class WalletService {
   constructor(private readonly repository: WalletRepository) {}
 
+  async getById({ id, userId }: { id: string; userId: string }) {
+    const existing = await this.repository.findById({ id, userId });
+
+    if (!existing) {
+      throw new NotFoundError("error.notFound.wallet");
+    }
+
+    return existing;
+  }
+
   async getAll({
     userId,
     includeArchived,

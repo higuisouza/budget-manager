@@ -88,7 +88,7 @@ export type ClientRuntimeOptions = {
    * Extra headers, read per request rather than captured once. The native app sends
    * its stored session cookie here, since its fetch is not a browser's.
    */
-  headers?: () => Record<string, string>;
+  headers?: () => Record<string, string> | Promise<Record<string, string>>;
   /**
    * The fetch the link should use. The web app passes one that sends credentials, since
    * the session cookie is the browser's to attach and the API is a different origin;
@@ -169,9 +169,9 @@ export function createClientRuntime(options: ClientRuntimeOptions): ClientRuntim
         // Read per request, not captured once: the server localizes the domain errors
         // it throws, the language can change mid-session, and a phone's cookie is
         // replaced on sign-in.
-        headers: () => ({
+        headers: async () => ({
           "x-locale": getActiveLocale(),
-          ...options.headers?.(),
+          ...(await options.headers?.()),
         }),
         fetch: options.fetch,
       }),

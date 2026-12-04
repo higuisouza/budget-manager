@@ -14,7 +14,7 @@ const { trpc, queryClient, trpcClient } = createClientRuntime({
   serverUrl: getServerUrl(),
   // A phone has no cookie jar of the browser's kind: better-auth's own fetch goes
   // through the Expo plugin, and this separate one has to be handed the stored cookie.
-  headers: () => ({ cookie: getStoredCookie() }),
+  headers: async () => ({ cookie: await getStoredCookie() }),
   toast: {
     success: (message) => toast.success(message),
     error: (message, options) =>

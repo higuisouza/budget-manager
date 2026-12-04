@@ -2,9 +2,14 @@ import { db as sharedDb, type Db } from "@budget-manager/db";
 import * as schema from "@budget-manager/db/schema/auth";
 import { env } from "@budget-manager/env/server";
 import { USER_ADDITIONAL_FIELDS } from "@budget-manager/schemas";
+import { cimd } from "@better-auth/cimd";
+import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { expo } from "@better-auth/expo";
+import { mcp } from "@better-auth/mcp";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { jwt } from "better-auth/plugins";
+import { MCP_SCOPES } from "./mcp-scopes";
 
 import { polarPlugin } from "./polar";
 
@@ -52,6 +57,7 @@ export function createAuth(db: Db = sharedDb) {
       enabled: true,
     },
     secret: env.BETTER_AUTH_SECRET,
+    disabledPaths: ["/token"],
     baseURL: env.BETTER_AUTH_URL,
     user: {
       additionalFields: USER_ADDITIONAL_FIELDS,
@@ -61,7 +67,7 @@ export function createAuth(db: Db = sharedDb) {
     // so it can carry the names of the language the user actually picked.
     advanced: {
       database: {
-        generateId: false,
+        generateId: "uuid",
       },
       defaultCookieAttributes: {
         sameSite: "none",
@@ -69,7 +75,22 @@ export function createAuth(db: Db = sharedDb) {
         httpOnly: true,
       },
     },
-    plugins: polar ? [expo(), polar] : [expo()],
+    plugins: [
+      expo(),
+      jwt({ disableSettingJwtHeader: true }),
+      mcp({
+        resource: env.MCP_RESOURCE_URL,
+        loginPage: `${env.CORS_ORIGIN}/login`,
+        consentPage: `${env.CORS_ORIGIN}/oauth/consent`,
+        scopes: ["openid", "profile", "email", "offline_access", ...MCP_SCOPES],
+        refreshTokenReuseInterval: 0,
+      }),
+      cimd({
+        fetchClientMetadataResource,
+        metadataProfile: "mcp-2026-07-28",
+      }),
+      ...(polar ? [polar] : []),
+    ],
   });
 }
 

@@ -16,6 +16,15 @@ import {
 } from "./validators";
 
 export const transactionRouter = router({
+  getById: subscribedProcedure
+    .input(TransactionIdInput)
+    .query(async ({ input, ctx }) => {
+      return await ctx.services.transaction.getById({
+        id: input.id,
+        userId: ctx.session.user.id,
+      });
+    }),
+
   getAll: subscribedProcedure
     .input(ListTransactionsInput)
     .query(async ({ input, ctx }) => {

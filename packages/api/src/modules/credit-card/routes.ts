@@ -8,6 +8,15 @@ import {
 } from "./validators";
 
 export const creditCardRouter = router({
+  getById: subscribedProcedure
+    .input(CreditCardIdInput)
+    .query(async ({ input, ctx }) => {
+      return await ctx.services.creditCard.getById({
+        id: input.id,
+        userId: ctx.session.user.id,
+      });
+    }),
+
   getAll: subscribedProcedure
     .input(ListCreditCardsInput)
     .query(async ({ input, ctx }) => {
