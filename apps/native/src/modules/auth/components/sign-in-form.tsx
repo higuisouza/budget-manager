@@ -2,7 +2,6 @@ import { fieldErrors, isFieldInvalid } from "@budget-manager/client/react";
 import { useTranslate } from "@budget-manager/i18n/react";
 import { SignInFormSchema } from "@budget-manager/schemas";
 import { useForm, useSelector } from "@tanstack/react-form";
-import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 import { Button } from "@/components/ui/button";
@@ -15,7 +14,6 @@ import { SPACING } from "@/theme/tokens";
 
 export function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () => void }) {
   const t = useTranslate();
-  const router = useRouter();
 
   const form = useForm({
     defaultValues: { email: "", password: "" },
@@ -24,7 +22,6 @@ export function SignInForm({ onSwitchToSignUp }: { onSwitchToSignUp: () => void 
         { email: value.email, password: value.password },
         {
           onSuccess: () => {
-            router.replace("/");
             toast.success(t("auth.signInSuccessful"));
           },
           onError: (error) => {
