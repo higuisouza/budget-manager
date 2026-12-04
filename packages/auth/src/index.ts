@@ -1,5 +1,4 @@
 import { db as sharedDb, type Db } from "@budget-manager/db";
-import { ensureDefaultCategories } from "@budget-manager/db/defaults/categories";
 import * as schema from "@budget-manager/db/schema/auth";
 import { env } from "@budget-manager/env/server";
 import { USER_ADDITIONAL_FIELDS } from "@budget-manager/schemas";
@@ -25,13 +24,18 @@ const NATIVE_SCHEME = "kivo://";
  * in this repo sets it; `packages/env` only *defaults* its own `NODE_ENV` to that
  * value. Trusted here instead so the allowance keys off the validated env rather
  * than a variable the dev scripts would have to remember to export.
+ *
+ * A deployed server does *not* get it for free: pointing Expo Go at production is
+ * a deliberate act, so it is `EXTRA_TRUSTED_ORIGINS` that says so. Widening the
+ * list costs little against a browser — `Origin` is a forbidden header name, so no
+ * page can claim a scheme of its own — but it should still be a choice on record.
  */
 const EXPO_GO_SCHEME = "exp://";
 
 function trustedOrigins() {
-  return env.NODE_ENV === "development"
-    ? [env.CORS_ORIGIN, NATIVE_SCHEME, EXPO_GO_SCHEME]
-    : [env.CORS_ORIGIN, NATIVE_SCHEME];
+  const base = [env.CORS_ORIGIN, NATIVE_SCHEME, ...env.EXTRA_TRUSTED_ORIGINS];
+
+  return env.NODE_ENV === "development" ? [...base, EXPO_GO_SCHEME] : base;
 }
 
 export function createAuth(db: Db = sharedDb) {
@@ -52,22 +56,9 @@ export function createAuth(db: Db = sharedDb) {
     user: {
       additionalFields: USER_ADDITIONAL_FIELDS,
     },
-    databaseHooks: {
-      user: {
-        create: {
-          after: async (createdUser) => {
-            try {
-              await ensureDefaultCategories({ db, userId: createdUser.id });
-            } catch (error) {
-              console.error(
-                `Failed to create default categories for user ${createdUser.id}`,
-                error,
-              );
-            }
-          },
-        },
-      },
-    },
+    // No `user.create` hook seeding categories any more: the default set is
+    // written by `category.ensureDefaults` when onboarding saves the language,
+    // so it can carry the names of the language the user actually picked.
     advanced: {
       database: {
         generateId: false,

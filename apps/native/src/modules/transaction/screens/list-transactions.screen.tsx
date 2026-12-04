@@ -6,6 +6,7 @@ import {
 } from "@budget-manager/client";
 import {
   usePagedFilters,
+  usePreferredCurrency,
   useTransactionsQuery,
   useTransactionSummaryQuery,
 } from "@budget-manager/client/react";
@@ -24,6 +25,7 @@ import { TransactionSummary } from "@/modules/transaction/components/transaction
 export function ListTransactionsScreen() {
   const t = useTranslate();
   const [selected, setSelected] = useState<TransactionRow | null>(null);
+  const preferredCurrency: string = usePreferredCurrency();
   const { filters, page, setFilters, setPage } =
     usePagedFilters<TransactionFiltersState>(defaultTransactionFilters());
 
@@ -38,7 +40,7 @@ export function ListTransactionsScreen() {
 
   return (
     <Screen onRefresh={() => void refetch()} refreshing={isRefetching}>
-      {/* No page title: the screen is named by the bar above it — the native header
+      {/* No page title: the screen is named by the bar above it — `PushedHeader`
           on a pushed screen, the tab bar on a tab. Repeating it costs a 32px row at
           the top of a phone and says nothing the reader cannot already see. */}
 
@@ -74,6 +76,8 @@ export function ListTransactionsScreen() {
             <TransactionSummary
               currencies={summary.data.currencies}
               rangeTo={filters.dateTo}
+              total={data.total}
+              preferredCurrency={preferredCurrency}
               isFetching={summary.isFetching}
             />
           ) : null}

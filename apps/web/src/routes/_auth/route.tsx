@@ -1,3 +1,4 @@
+import { toOnboardingCompleted } from "@budget-manager/schemas";
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
 import Header, { Sidebar } from "@/components/header";
@@ -22,6 +23,12 @@ export const Route = createFileRoute("/_auth")({
 
     if (!subscription.hasAccess) {
       throw redirect({ to: "/billing" });
+    }
+
+    if (!toOnboardingCompleted(session.data.user.onboardingCompleted)) {
+      throw redirect({
+        to: "/onboarding",
+      });
     }
 
     return { session, subscription };

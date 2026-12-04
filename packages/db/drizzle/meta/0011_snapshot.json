@@ -1,6 +1,6 @@
 {
-  "id": "dd93a926-1541-4b26-a380-1b98b6d4537a",
-  "prevId": "caf8b790-3aa7-4fbc-a6b2-45918fa78e87",
+  "id": "caf8b790-3aa7-4fbc-a6b2-45918fa78e87",
+  "prevId": "66881334-9d5d-408c-b22a-07902ec851a8",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -277,6 +277,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'en'"
+        },
+        "onboarding_completed": {
+          "name": "onboarding_completed",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "created_at": {
           "name": "created_at",
@@ -2020,22 +2027,16 @@
           "primaryKey": false,
           "notNull": true
         },
+        "trial_ends_at": {
+          "name": "trial_ends_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true
+        },
         "status": {
           "name": "status",
           "type": "subscription_status",
           "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "trial_starts_at": {
-          "name": "trial_starts_at",
-          "type": "timestamp",
-          "primaryKey": false,
-          "notNull": false
-        },
-        "trial_ends_at": {
-          "name": "trial_ends_at",
-          "type": "timestamp",
           "primaryKey": false,
           "notNull": false
         },
