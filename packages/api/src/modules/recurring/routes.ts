@@ -8,6 +8,15 @@ import {
 } from "./validators";
 
 export const recurringRouter = router({
+  getById: subscribedProcedure
+    .input(RecurringIdInput)
+    .query(async ({ input, ctx }) => {
+      return await ctx.services.recurring.getById({
+        id: input.id,
+        userId: ctx.session.user.id,
+      });
+    }),
+
   getAll: subscribedProcedure
     .input(ListRecurringInput)
     .query(async ({ input, ctx }) => {

@@ -402,6 +402,30 @@ it: `apps/e2e/src/api/dashboard.test.ts` is what pins it (window boundaries, a r
 the window, and the last point matching the month's own figures). Anything else you push into
 that query needs a check there, not in `summary.test.ts`.
 
+### MCP server (AI access)
+
+`packages/api/src/mcp/` exposes the account to AI clients over MCP, **2026-07-28 spec only**
+(stateless, `legacy: "reject"`), at `/api/mcp`. Authorization is better-auth's own OAuth provider:
+`@better-auth/mcp` (JWT access tokens, `requireMcpAuth`) plus `@better-auth/cimd`, so clients
+identify themselves with a Client ID Metadata Document and there is no dynamic registration.
+`/token` is disabled because the plugin serves its own. Setup guides for each client are
+`docs/mcp.md` and the Connected AI apps section of `/settings/user`.
+
+- **Tools call the tRPC router, not the services.** `createCaller` builds a context from the token
+  (`createTokenContext`), so every tool gets the same validators, domain errors, translations and
+  ownership filters the app does. A tool must never reach a repository directly. That includes the
+  subscription gate: the routes are `subscribedProcedure`, so an account without access gets the
+  same refusal through MCP as in the app.
+- **Two scopes.** `kivo:read` is required for every request; write and delete tools also need
+  `kivo:write`, and an under-scoped call gets a 403 `insufficient_scope` challenge so a client can
+  step up. The consent screen lets the user grant read only.
+- **Revocation is immediate.** Every request checks that a consent row still exists for
+  `(user, client)`, so Disconnect in settings rejects the next call even while the JWT is unexpired.
+- **Every delete is confirmed by elicitation.** The `requestState` is HMAC-signed, bound to the
+  client and user, and carries the tool name plus a digest of its arguments, so a confirmation
+  cannot be replayed onto a different record. A client without elicitation support gets an error
+  and nothing is deleted.
+
 ### The accounting model
 
 Every occurrence belongs to **one** account: a wallet or a card, never both. Which kinds move

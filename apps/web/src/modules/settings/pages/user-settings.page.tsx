@@ -21,6 +21,8 @@ import { PreferencesForm } from "../components/preferences-form";
 import { ProfileForm } from "../components/profile-form";
 import { ResetAccountSection } from "../components/reset-account-section";
 import { PageHeader } from "@/components/page-header";
+import { ConnectGuideSection } from "@/modules/connected-apps/components/connect-guide-section";
+import { ConnectedAppsSection } from "@/modules/connected-apps/components/connected-apps-section";
 
 export default function UserSettingsPage() {
   const t = useTranslate();
@@ -56,6 +58,8 @@ export default function UserSettingsPage() {
               session.user.preferredCurrency,
             )}
           />
+          <ConnectedAppsSection />
+          <ConnectGuideSection />
           <ResetAccountSection />
         </div>
       ) : (

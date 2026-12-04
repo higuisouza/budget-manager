@@ -11,7 +11,9 @@
   },
   "scripts": {},
   "dependencies": {
-    "@better-auth/expo": "^1.6.25",
+    "@better-auth/cimd": "1.7.29",
+    "@better-auth/expo": "^1.7.29",
+    "@better-auth/mcp": "1.7.29",
     "@budget-manager/db": "workspace:*",
     "@budget-manager/env": "workspace:*",
     "@budget-manager/schemas": "workspace:*",
