@@ -95,7 +95,7 @@ describe("formatCompactMinorUnits", () => {
 
   test("scales by the currency's own minor unit, and compacts the locale's way", () => {
     // 12,345 yen, not 123.45 — and ja-JP counts in 万, not thousands.
-    expect(formatCompactMinorUnits(12_345, "JPY")).toBe("¥1.2万");
+    expect(formatCompactMinorUnits(12_345, "JPY")).toMatch(/^[¥￥]1\.2万$/u);
     // Intl separates with a non-breaking space, so compare on flattened text.
     expect(
       formatCompactMinorUnits(1_234_500, "BRL").replace(/\s/g, " "),
