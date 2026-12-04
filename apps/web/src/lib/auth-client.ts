@@ -2,6 +2,7 @@ import { getServerUrl } from "@/lib/server-url";
 import { oauthProviderClient } from "@better-auth/oauth-provider/client";
 import { env } from "@budget-manager/env/web";
 import { USER_ADDITIONAL_FIELDS } from "@budget-manager/schemas";
+import { polarClient } from "@polar-sh/better-auth/client";
 import { inferAdditionalFields } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 
@@ -12,6 +13,7 @@ export const authClient = createAuthClient({
   plugins: [
     inferAdditionalFields({ user: USER_ADDITIONAL_FIELDS }),
     oauthProviderClient(),
+    polarClient(),
   ],
 });
 

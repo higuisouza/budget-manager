@@ -10,7 +10,7 @@ export function SettingsSection({
   title: string;
   description: string;
   footer?: React.ReactNode;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   return (
     <Card>

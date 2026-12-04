@@ -1,4 +1,6 @@
+import { useSubscriptionStatusQuery } from "@budget-manager/client/react";
 import { useTranslate } from "@budget-manager/i18n/react";
+import { toOnboardingCompleted } from "@budget-manager/schemas";
 import {
   Inter_400Regular,
   Inter_500Medium,
@@ -47,10 +49,13 @@ export default function RootLayout() {
 }
 
 /**
- * The native reading of the web's `_auth` layout route: the signed-out user is
- * sent to `/login` and the signed-in one is kept out of it. Redirecting in an
- * effect rather than during render, because the navigator has to be mounted
- * before it can be told where to go.
+ * The native reading of the web's `_auth`, `/billing` and `/onboarding` routes:
+ * the signed-out user is sent to `/login`, an account with neither a running
+ * trial nor an active subscription is held on `/billing`, a subscribed one who
+ * has not finished onboarding goes to `/onboarding`, and everyone else is kept
+ * out of login and onboarding. Redirecting in an effect rather than during
+ * render, because the navigator has to be mounted before it can be told where
+ * to go.
  */
 function AuthGate() {
   const { data: session, isPending } = authClient.useSession();
@@ -58,20 +63,58 @@ function AuthGate() {
   const router = useRouter();
 
   const onLogin = segments[0] === "login";
+  const onBilling = segments[0] === "billing";
+  const onOnboarding = segments[0] === "onboarding";
+  const signedIn = !!session?.user;
+  const onboarded = toOnboardingCompleted(session?.user.onboardingCompleted);
+
+  const { data: subscription, isPending: subscriptionPending } =
+    useSubscriptionStatusQuery({ enabled: signedIn });
+  const locked = subscription ? !subscription.hasAccess : false;
 
   useEffect(() => {
     if (isPending) {
       return;
     }
 
-    if (!session && !onLogin) {
-      router.replace("/login");
+    if (!signedIn) {
+      if (!onLogin) {
+        router.replace("/login");
+      }
+      return;
     }
 
-    if (session && onLogin) {
-      router.replace("/");
+    if (subscriptionPending) {
+      return;
     }
-  }, [session, isPending, onLogin, router]);
+
+    if (locked) {
+      if (!onBilling) {
+        router.replace("/billing");
+      }
+      return;
+    }
+
+    if (!onboarded && !onOnboarding) {
+      router.replace("/onboarding");
+      return;
+    }
+
+    if (onboarded && (onLogin || onOnboarding)) {
+      router.replace("/");
+      return;
+    }
+  }, [
+    signedIn,
+    onboarded,
+    isPending,
+    subscriptionPending,
+    locked,
+    onLogin,
+    onBilling,
+    onOnboarding,
+    router,
+  ]);
 
   if (isPending) {
     return <Splash />;
@@ -125,6 +168,8 @@ function AppStack() {
           }}
         />
         <Stack.Screen name="login" />
+        <Stack.Screen name="billing" />
+        <Stack.Screen name="onboarding" options={{ gestureEnabled: false }} />
         <Stack.Screen name="wallet" options={pushed(t("nav.wallets"))} />
         <Stack.Screen
           name="credit-card"

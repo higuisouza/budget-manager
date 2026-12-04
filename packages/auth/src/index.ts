@@ -11,6 +11,8 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { jwt } from "better-auth/plugins";
 import { MCP_SCOPES } from "./mcp-scopes";
 
+import { polarPlugin } from "./polar";
+
 /**
  * The native app has no browser origin: `@better-auth/expo` identifies itself
  * with an `expo-origin` header carrying the app's scheme, which has to be
@@ -42,6 +44,8 @@ function trustedOrigins() {
 }
 
 export function createAuth(db: Db = sharedDb) {
+  const polar = polarPlugin(db);
+
   return betterAuth({
     database: drizzleAdapter(db, {
       provider: "pg",
@@ -85,6 +89,7 @@ export function createAuth(db: Db = sharedDb) {
         fetchClientMetadataResource,
         metadataProfile: "mcp-2026-07-28",
       }),
+      ...(polar ? [polar] : []),
     ],
   });
 }

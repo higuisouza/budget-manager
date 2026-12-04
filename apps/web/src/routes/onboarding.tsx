@@ -8,11 +8,19 @@ import OnboardingPage from "@/modules/onboarding/pages/onboarding.page";
 export const Route = createFileRoute("/onboarding")({
   component: RouteComponent,
   errorComponent: RouteError,
-  beforeLoad: async () => {
+  beforeLoad: async ({ context }) => {
     const session = await getCachedSession();
 
     if (!session.data) {
       throw redirect({ to: "/login" });
+    }
+
+    const subscription = await context.queryClient.ensureQueryData(
+      context.trpc.subscription.status.queryOptions(),
+    );
+
+    if (!subscription.hasAccess) {
+      throw redirect({ to: "/billing" });
     }
 
     if (toOnboardingCompleted(session.data.user.onboardingCompleted)) {
