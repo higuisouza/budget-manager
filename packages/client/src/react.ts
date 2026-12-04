@@ -46,6 +46,7 @@ export {
   useWalletForm,
   type UseWalletFormReturnType,
 } from "./forms";
+export * from "./hooks/account";
 export * from "./hooks/budget";
 export * from "./hooks/category";
 export * from "./hooks/credit-card";

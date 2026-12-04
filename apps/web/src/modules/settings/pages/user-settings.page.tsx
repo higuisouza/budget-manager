@@ -19,6 +19,7 @@ import { LanguageForm } from "../components/language-form";
 import { PasswordForm } from "../components/password-form";
 import { PreferencesForm } from "../components/preferences-form";
 import { ProfileForm } from "../components/profile-form";
+import { ResetAccountSection } from "../components/reset-account-section";
 import { PageHeader } from "@/components/page-header";
 
 export default function UserSettingsPage() {
@@ -38,7 +39,7 @@ export default function UserSettingsPage() {
           aria-label={t("settings.loading")}
           className="flex max-w-2xl flex-col gap-6"
         >
-          {[0, 1, 2, 3, 4].map((key) => (
+          {[0, 1, 2, 3, 4, 5].map((key) => (
             <Skeleton key={key} className="h-52 w-full" />
           ))}
         </div>
@@ -55,6 +56,7 @@ export default function UserSettingsPage() {
               session.user.preferredCurrency,
             )}
           />
+          <ResetAccountSection />
         </div>
       ) : (
         <Empty className="border">

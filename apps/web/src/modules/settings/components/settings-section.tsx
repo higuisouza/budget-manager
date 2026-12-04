@@ -16,7 +16,7 @@ export function SettingsSection({
   title: string;
   description: string;
   footer?: React.ReactNode;
-  children: React.ReactNode;
+  children?: React.ReactNode;
 }) {
   return (
     <Card>
@@ -24,7 +24,7 @@ export function SettingsSection({
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
-      <CardContent>{children}</CardContent>
+      {children ? <CardContent>{children}</CardContent> : null}
       {footer ? <CardFooter className="justify-end">{footer}</CardFooter> : null}
     </Card>
   );

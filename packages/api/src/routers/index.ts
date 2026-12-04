@@ -1,3 +1,4 @@
+import { accountRouter } from "../modules/account";
 import { budgetRouter } from "../modules/budget";
 import { categoryRouter } from "../modules/category";
 import { creditCardRouter } from "../modules/credit-card";
@@ -17,6 +18,7 @@ export const appRouter = router({
       user: ctx.session.user,
     };
   }),
+  account: accountRouter,
   wallet: walletRouter,
   category: categoryRouter,
   transaction: transactionRouter,
