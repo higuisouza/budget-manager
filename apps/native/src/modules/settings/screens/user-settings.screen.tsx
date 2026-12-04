@@ -13,6 +13,7 @@ import { LanguageForm } from "@/modules/settings/components/language-form";
 import { PasswordForm } from "@/modules/settings/components/password-form";
 import { PreferencesForm } from "@/modules/settings/components/preferences-form";
 import { ProfileForm } from "@/modules/settings/components/profile-form";
+import { ResetAccountSection } from "@/modules/settings/components/reset-account-section";
 import { SPACING } from "@/theme/tokens";
 
 export function UserSettingsScreen() {
@@ -27,7 +28,7 @@ export function UserSettingsScreen() {
           the top of a phone and says nothing the reader cannot already see. */}
 
       {isPending ? (
-        <SkeletonList label={t("settings.loading")} count={4} height={140} />
+        <SkeletonList label={t("settings.loading")} count={5} height={140} />
       ) : session ? (
         <View style={{ gap: SPACING.lg }}>
           <ProfileForm name={session.user.name} email={session.user.email} />
@@ -39,6 +40,7 @@ export function UserSettingsScreen() {
           <PreferencesForm
             preferredCurrency={toPreferredCurrency(session.user.preferredCurrency)}
           />
+          <ResetAccountSection />
           <Button
             variant="destructive"
             label={t("nav.signOut")}
