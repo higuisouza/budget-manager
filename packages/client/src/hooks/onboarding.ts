@@ -1,4 +1,4 @@
-import { t, type Locale } from "@budget-manager/i18n";
+import { t } from "@budget-manager/i18n";
 import type { OnboardingPreferencesFormDto } from "@budget-manager/schemas";
 import { useMutation } from "@tanstack/react-query";
 
@@ -32,28 +32,6 @@ export function useOnboardingPreferencesMutation() {
       await ensureDefaults.mutateAsync({ locale: preferredLocale });
     },
     successMessage: t("onboarding.preferences.saved"),
-    invalidateQueries: categoryInvalidations(),
-  });
-}
-
-/**
- * The defaults write on its own, for the native sign-up: that app has no
- * onboarding flow yet, so it writes the set in the device's language right
- * after the account exists — best-effort and silent, because a missing
- * convenience set must not read as a failed sign-up, and the web flow's own
- * save recovers it (an account with no categories gets the full set).
- * `onboardingCompleted` is deliberately left alone, so the first web visit
- * still offers the flow.
- */
-export function useEnsureDefaultCategoriesMutation() {
-  const ensureDefaults = useMutation({
-    ...api().category.ensureDefaults.mutationOptions(),
-    meta: { suppressErrorToast: true },
-  });
-
-  return useApiMutation<{ created: number; renamed: number }, { locale: Locale }>({
-    mutationFn: (variables) => ensureDefaults.mutateAsync(variables),
-    suppressErrorToast: true,
     invalidateQueries: categoryInvalidations(),
   });
 }
