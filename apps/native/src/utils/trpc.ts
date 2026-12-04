@@ -1,6 +1,8 @@
 import { createClientRuntime } from "@budget-manager/client/runtime";
+import { randomUUID } from "expo-crypto";
 
 import { authClient, getStoredCookie } from "@/lib/auth-client";
+import { CACHE_MAX_AGE, outboxStorage } from "@/lib/offline";
 import { getServerUrl } from "@/lib/server-url";
 import { toast } from "@/lib/toast";
 
@@ -31,6 +33,11 @@ const { trpc, queryClient, trpcClient } = createClientRuntime({
       ),
   },
   session: { useSession: authClient.useSession },
+  offline: {
+    storage: outboxStorage,
+    randomId: randomUUID,
+    gcTime: CACHE_MAX_AGE,
+  },
   auth: {
     updateUser: (values) => authClient.updateUser(values),
     changePassword: (values) => authClient.changePassword(values),

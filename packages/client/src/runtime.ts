@@ -1,10 +1,22 @@
 import type { AppRouter } from "@budget-manager/api/routers/index";
 import { getActiveLocale, t } from "@budget-manager/i18n";
-import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
+import {
+  MutationCache,
+  onlineManager,
+  QueryCache,
+  QueryClient,
+} from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
 import { getErrorMessage, isUnauthorizedError } from "./errors";
+import {
+  classifySyncError,
+  createOutbox,
+  OutboxKind,
+  type Outbox,
+  type OutboxStorage,
+} from "./outbox";
 
 /**
  * Taken off the link's own options rather than spelled as a DOM `fetch`: this package is
@@ -17,6 +29,7 @@ declare module "@tanstack/react-query" {
     mutationMeta: {
       errorMessage?: string;
       suppressErrorToast?: boolean;
+      queueable?: boolean;
     };
   }
 }
@@ -94,6 +107,13 @@ export type ClientRuntimeOptions = {
   toast: ToastAdapter;
   auth: AuthActions;
   session: SessionAccessor;
+  offline?: OfflineOptions;
+};
+
+export type OfflineOptions = {
+  storage: OutboxStorage;
+  randomId: () => string;
+  gcTime: number;
 };
 
 export type ClientRuntime = {
@@ -103,6 +123,8 @@ export type ClientRuntime = {
   toast: ToastAdapter;
   auth: AuthActions;
   session: SessionAccessor;
+  outbox: Outbox | null;
+  randomId: (() => string) | null;
 };
 
 let runtime: ClientRuntime | null = null;
@@ -120,12 +142,13 @@ export function createClientRuntime(options: ClientRuntimeOptions): ClientRuntim
     defaultOptions: {
       queries: {
         staleTime: 30_000,
-        gcTime: 5 * 60_000,
+        gcTime: options.offline?.gcTime ?? 5 * 60_000,
         // An expired session will not un-expire on a retry, and retrying it three
         // times only delays the redirect to the login screen.
         retry: (failureCount, error) =>
           !isUnauthorizedError(error) && failureCount < 2,
       },
+      mutations: options.offline ? { networkMode: "always" } : {},
     },
 
     queryCache: new QueryCache({
@@ -144,6 +167,18 @@ export function createClientRuntime(options: ClientRuntimeOptions): ClientRuntim
     mutationCache: new MutationCache({
       onError: (error, _variables, _onMutateResult, mutation) => {
         if (mutation.meta?.suppressErrorToast) {
+          return;
+        }
+
+        const unreachable =
+          !!runtime?.outbox && classifySyncError(error) === "retry";
+
+        if (unreachable && mutation.meta?.queueable) {
+          return;
+        }
+
+        if (unreachable && !onlineManager.isOnline()) {
+          options.toast.error(t("offline.toast.needsConnection"));
           return;
         }
 
@@ -168,6 +203,41 @@ export function createClientRuntime(options: ClientRuntimeOptions): ClientRuntim
     ],
   });
 
+  const outbox = options.offline
+    ? createOutbox({
+        storage: options.offline.storage,
+        send: (entry) => {
+          switch (entry.kind) {
+            case OutboxKind.TRANSACTION:
+              return trpcClient.transaction.create.mutate(entry.input);
+            case OutboxKind.TRANSFER:
+              return trpcClient.transaction.createTransfer.mutate(entry.input);
+            case OutboxKind.CARD_PURCHASE:
+              return trpcClient.transaction.createCardPurchase.mutate(
+                entry.input,
+              );
+          }
+        },
+        onSynced: () => {
+          void queryClient.invalidateQueries();
+        },
+      })
+    : null;
+
+  if (outbox) {
+    onlineManager.subscribe((online) => {
+      if (online) {
+        void outbox.flush();
+      }
+    });
+
+    void outbox.load().then(() => {
+      if (onlineManager.isOnline()) {
+        void outbox.flush();
+      }
+    });
+  }
+
   runtime = {
     queryClient,
     trpcClient,
@@ -175,6 +245,8 @@ export function createClientRuntime(options: ClientRuntimeOptions): ClientRuntim
     toast: options.toast,
     auth: options.auth,
     session: options.session,
+    outbox,
+    randomId: options.offline?.randomId ?? null,
   };
 
   return runtime;
@@ -205,4 +277,12 @@ export function authActions(): AuthActions {
 
 export function sessionAccessor(): SessionAccessor {
   return current().session;
+}
+
+export function outbox(): Outbox | null {
+  return current().outbox;
+}
+
+export function newClientId(): string | null {
+  return current().randomId?.() ?? null;
 }

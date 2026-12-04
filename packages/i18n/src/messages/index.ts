@@ -8,6 +8,7 @@ import { dates } from "./dates";
 import { enums } from "./enums";
 import { errors } from "./errors";
 import { nav } from "./nav";
+import { offline } from "./offline";
 import { onboarding } from "./onboarding";
 import { pagination } from "./pagination";
 import { recurring } from "./recurring";
@@ -34,6 +35,7 @@ export const messages = {
   ...enums,
   ...errors,
   ...nav,
+  ...offline,
   ...onboarding,
   ...pagination,
   ...recurring,

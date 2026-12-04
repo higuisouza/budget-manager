@@ -94,25 +94,54 @@ export class TransactionService {
   }
 
   async create({
+    id,
     userId,
     transaction,
   }: {
+    id?: string;
     userId: string;
     transaction: TransactionFormDto;
   }) {
+    const replayed = await this.findReplay({ id, userId });
+
+    if (replayed) {
+      return replayed;
+    }
+
     await this.assertReferences({ userId, transaction });
 
     const created = await this.repository.create({
+      id,
       userId,
       transaction,
       paidAt: transaction.status === TransactionStatus.PAID ? new Date() : null,
     });
 
-    if (!created) {
+    const row = created ?? (await this.findReplay({ id, userId }));
+
+    if (!row) {
       throw new Error("Transaction insert returned no row");
     }
 
-    return created;
+    return row;
+  }
+
+  private async findReplay({ id, userId }: { id?: string; userId: string }) {
+    if (!id) {
+      return null;
+    }
+
+    const owner = await this.repository.findOwnerById({ id });
+
+    if (owner === null) {
+      return null;
+    }
+
+    if (owner !== userId) {
+      throw new ConflictError("error.conflict.clientIdTaken");
+    }
+
+    return await this.repository.findById({ id, userId });
   }
 
   /**
@@ -279,20 +308,37 @@ export class TransactionService {
   }
 
   async createTransfer({
+    id,
     userId,
     transfer,
   }: {
+    id?: string;
     userId: string;
     transfer: TransferFormDto;
   }) {
+    if (id) {
+      const existing = await this.repository.findTransferLegs({
+        transferGroupId: id,
+        userId,
+      });
+
+      if (existing.length > 0) {
+        return existing;
+      }
+    }
+
     await this.assertTransferWallets({ userId, transfer });
 
-    const legs = await this.repository.createTransfer({
+    const { legs, ownedByUser } = await this.repository.createTransfer({
       userId,
-      transferGroupId: randomUUID(),
+      transferGroupId: id ?? randomUUID(),
       transfer,
       paidAt: transfer.status === TransactionStatus.PAID ? new Date() : null,
     });
+
+    if (!ownedByUser) {
+      throw new ConflictError("error.conflict.clientIdTaken");
+    }
 
     if (legs.length !== 2) {
       throw new Error("Transfer insert did not return both legs");
@@ -344,12 +390,20 @@ export class TransactionService {
   }
 
   async createCardPurchase({
+    id,
     userId,
     purchase,
   }: {
+    id?: string;
     userId: string;
     purchase: CardPurchaseFormDto;
   }) {
+    const replayed = await this.findReplay({ id, userId });
+
+    if (replayed) {
+      return replayed;
+    }
+
     await this.assertExpenseCategory({
       userId,
       categoryId: purchase.categoryId,
@@ -363,17 +417,20 @@ export class TransactionService {
     });
 
     const created = await this.repository.createCardPurchase({
+      id,
       userId,
       purchase,
       creditCardBillId: bill.id,
       paidAt: purchase.status === TransactionStatus.PAID ? new Date() : null,
     });
 
-    if (!created) {
+    const row = created ?? (await this.findReplay({ id, userId }));
+
+    if (!row) {
       throw new Error("Card purchase insert returned no row");
     }
 
-    return created;
+    return row;
   }
 
   async updateCardPurchase({

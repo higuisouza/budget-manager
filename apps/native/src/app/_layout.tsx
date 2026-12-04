@@ -7,7 +7,7 @@ import {
   Inter_700Bold,
   useFonts,
 } from "@expo-google-fonts/inter";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
@@ -18,6 +18,8 @@ import { AppBar, PushedHeader } from "@/components/app-bar";
 import { Toaster } from "@/components/toaster";
 import { authClient } from "@/lib/auth-client";
 import { AppI18nProvider } from "@/lib/i18n";
+import { CACHE_BUSTER, CACHE_MAX_AGE, queryPersister } from "@/lib/offline";
+import { SyncBanner } from "@/modules/offline/components/sync-banner";
 import { useCreateTransactionActions } from "@/modules/transaction/components/create-transaction-actions";
 import { ThemeProvider, useColors, useTheme } from "@/theme/theme-provider";
 import { queryClient } from "@/utils/trpc";
@@ -35,13 +37,20 @@ export default function RootLayout() {
   return (
     <ThemeProvider>
       <SafeAreaProvider>
-        <QueryClientProvider client={queryClient}>
+        <PersistQueryClientProvider
+          client={queryClient}
+          persistOptions={{
+            persister: queryPersister,
+            maxAge: CACHE_MAX_AGE,
+            buster: CACHE_BUSTER,
+          }}
+        >
           <AppI18nProvider>
             {fontsLoaded ? <AuthGate /> : <Splash />}
             <Toaster />
             <ThemedStatusBar />
           </AppI18nProvider>
-        </QueryClientProvider>
+        </PersistQueryClientProvider>
       </SafeAreaProvider>
     </ThemeProvider>
   );
@@ -134,7 +143,12 @@ function AppStack() {
           name="(tabs)"
           options={{
             headerShown: true,
-            header: () => <AppBar actions={createTransaction.actions} />,
+            header: () => (
+              <>
+                <AppBar actions={createTransaction.actions} />
+                <SyncBanner />
+              </>
+            ),
           }}
         />
         <Stack.Screen name="login" />

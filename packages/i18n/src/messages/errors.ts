@@ -108,6 +108,10 @@ export const errors = {
     "pt-BR":
       "Este cartão já é usado por {references} registro(s), então sua moeda não pode mais mudar. Crie um novo cartão.",
   },
+  "error.conflict.clientIdTaken": {
+    en: "This record could not be saved. Try creating it again.",
+    "pt-BR": "Não foi possível salvar este registro. Tente criá-lo novamente.",
+  },
   "error.conflict.billDifferentCard": {
     en: "That bill belongs to a different card.",
     "pt-BR": "Esta fatura pertence a outro cartão.",

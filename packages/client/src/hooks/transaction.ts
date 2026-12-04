@@ -11,6 +11,8 @@ import type {
 } from "@budget-manager/schemas";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import { useQueueableCreate } from "../offline";
+import { OutboxKind } from "../outbox";
 import { api } from "../runtime";
 import {
   type TransactionFiltersState,
@@ -99,11 +101,14 @@ function transactionInvalidations() {
 }
 
 export function useCreateTransactionMutation() {
-  return useApiMutation<unknown, TransactionFormDto>({
+  const mutation = useApiMutation<unknown, TransactionFormDto & { id?: string }>({
     mutationFn: api().transaction.create.mutationOptions().mutationFn,
     successMessage: t("transaction.toast.created"),
     invalidateQueries: transactionInvalidations(),
+    queueable: true,
   });
+
+  return useQueueableCreate(OutboxKind.TRANSACTION, mutation);
 }
 
 export function useImportTransactionsMutation() {
@@ -123,11 +128,14 @@ export function useUpdateTransactionMutation() {
 }
 
 export function useCreateTransferMutation() {
-  return useApiMutation<unknown, TransferFormDto>({
+  const mutation = useApiMutation<unknown, TransferFormDto & { id?: string }>({
     mutationFn: api().transaction.createTransfer.mutationOptions().mutationFn,
     successMessage: t("transfer.toast.created"),
     invalidateQueries: transactionInvalidations(),
+    queueable: true,
   });
+
+  return useQueueableCreate(OutboxKind.TRANSFER, mutation);
 }
 
 export function useUpdateTransferMutation() {
@@ -163,11 +171,14 @@ export function useDeleteTransactionMutation() {
 }
 
 export function useCreateCardPurchaseMutation() {
-  return useApiMutation<unknown, CardPurchaseFormDto>({
+  const mutation = useApiMutation<unknown, CardPurchaseFormDto & { id?: string }>({
     mutationFn: api().transaction.createCardPurchase.mutationOptions().mutationFn,
     successMessage: t("cardPurchase.toast.created"),
     invalidateQueries: transactionInvalidations(),
+    queueable: true,
   });
+
+  return useQueueableCreate(OutboxKind.CARD_PURCHASE, mutation);
 }
 
 export function useUpdateCardPurchaseMutation() {

@@ -17,6 +17,9 @@ import { ListError, ListLoading } from "@/components/list-state";
 import { Empty } from "@/components/ui/empty";
 import { Pagination } from "@/components/ui/pagination";
 import { Screen } from "@/components/ui/screen";
+import { QueuedRows } from "@/modules/offline/components/queued-rows";
+import { SyncSheet } from "@/modules/offline/components/sync-sheet";
+import { useQueuedRows } from "@/modules/offline/components/use-queued-rows";
 import { TransactionDetailSheet } from "@/modules/transaction/components/transaction-detail-sheet";
 import { TransactionFilters } from "@/modules/transaction/components/transaction-list/transaction-filters";
 import { TransactionRows } from "@/modules/transaction/components/transaction-list/transaction-rows";
@@ -25,6 +28,8 @@ import { TransactionSummary } from "@/modules/transaction/components/transaction
 export function ListTransactionsScreen() {
   const t = useTranslate();
   const [selected, setSelected] = useState<TransactionRow | null>(null);
+  const [syncOpen, setSyncOpen] = useState(false);
+  const queued = useQueuedRows();
   const preferredCurrency: string = usePreferredCurrency();
   const { filters, page, setFilters, setPage } =
     usePagedFilters<TransactionFiltersState>(defaultTransactionFilters());
@@ -45,6 +50,9 @@ export function ListTransactionsScreen() {
           the top of a phone and says nothing the reader cannot already see. */}
 
       <TransactionFilters filters={filters} onFiltersChange={setFilters} />
+
+      <QueuedRows rows={queued.rows} onSelect={() => setSyncOpen(true)} />
+      <SyncSheet open={syncOpen} onClose={() => setSyncOpen(false)} />
 
       {isPending ? (
         <ListLoading label={t("transaction.loading")} />

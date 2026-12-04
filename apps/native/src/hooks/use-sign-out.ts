@@ -1,8 +1,10 @@
+import { outbox } from "@budget-manager/client/runtime";
 import { useQueryClient } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useCallback } from "react";
 
 import { authClient } from "@/lib/auth-client";
+import { queryPersister } from "@/lib/offline";
 import { clearWidgetSnapshot } from "@/modules/widget/bridge";
 import { WIDGET_APP_GROUP, WIDGET_SNAPSHOT_KEY } from "@/modules/widget/snapshot";
 
@@ -21,6 +23,8 @@ export function useSignOut() {
   return useCallback(() => {
     void authClient.signOut().finally(() => {
       queryClient.clear();
+      void queryPersister.removeClient();
+      void outbox()?.clear();
       void clearWidgetSnapshot(WIDGET_APP_GROUP, WIDGET_SNAPSHOT_KEY).catch(
         () => undefined,
       );
