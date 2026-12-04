@@ -274,7 +274,9 @@ cards and the default categories. The `user`, `session` and `account` rows, and 
 them, are kept. Delete order follows the foreign keys rather than the cascades, and
 `AccountRepository.reset` must name any new per-user table. The web section asks the reader to type
 a localized phrase (`settings.reset.phrase`) before the button enables, then drops the whole query
-cache and navigates to `/onboarding`. `apps/e2e/src/api/account.test.ts` pins that nothing is left
+cache and navigates to `/onboarding`. Native does the same in a bottom sheet, then notifies better-auth's
+`$sessionSignal` (a tRPC write is invisible to `useSession`) so `AuthGate` routes to onboarding, and
+clears the widget snapshot. `apps/e2e/src/api/account.test.ts` pins that nothing is left
 behind and that other accounts are untouched.
 
 Every mutation on that screen goes through `runAuthAction` (`@budget-manager/client`),
