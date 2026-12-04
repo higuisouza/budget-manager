@@ -206,17 +206,28 @@ The rules this exists to enforce, all of which were previously a copy per app:
 What stays per app: the tRPC/auth *configuration*, the toast rendering, the session cache (web
 only), and everything that draws.
 
-**New accounts start with a default set of categories.** `DEFAULT_CATEGORIES` in
-`packages/schemas/src/category/default-categories.ts` is the one list (8 income, 20 expense,
-each with a palette colour so a fresh account's charts are already colour-coded),
-and better-auth's `databaseHooks.user.create.after` inserts it via `ensureDefaultCategories`
-(`packages/db/src/defaults/categories.ts`). Not a migration and not a seed script: categories
-are per-user rows, so a migration could only ever cover accounts that already exist. The insert
-is idempotent — `missingDefaultCategories` matches on trimmed, case-insensitive `(name, type)`
-and treats archived rows as existing, so re-running never duplicates or resurrects anything —
-and a failure is logged rather than thrown, because a missing convenience category must not
-fail a sign-up whose `user` row is already committed. Accounts created before this hook keep
-whatever they have; nothing backfills them.
+**New accounts are onboarded, and onboarding is what writes the default categories.** A
+signed-in user whose `onboardingCompleted` (a better-auth additional field backed by
+`user.onboarding_completed`, migration `0010`) is false is sent to `/onboarding` — `_auth`'s
+`beforeLoad` on the web, `AuthGate` in `apps/native/src/app/_layout.tsx` on the phone — so the
+redirect survives a reload and a second device. Four steps: language and currency, then wallets,
+cards and categories. Only the first is required; the rest can be skipped, and finishing and
+skipping are the same write (`useCompleteOnboardingMutation`). Read the flag through
+`toOnboardingCompleted`. Accounts that predate the flag were marked completed by `0010`.
+
+The first step's save is `useOnboardingPreferencesMutation` (`packages/client`): it writes the
+preferences through better-auth, then calls `category.ensureDefaults` with the locale **as an
+input** rather than reading `ctx.locale`, because the request header still carries the language
+the user was reading when they pressed save. That is what lets the starter set be written in the
+language just picked, which a sign-up hook could not know. `defaultCategoriesForLocale`
+(`packages/schemas/src/category/default-categories.ts`) is the one list (8 income, 20 expense,
+each with a palette colour so a fresh account's charts are already colour-coded). Not a migration
+and not a seed script: categories are per-user rows. `ensureDefaults` is safe to re-run — an
+account that already has categories gets nothing inserted, and the one re-run that still acts is
+a language change over a set the user has not touched, which renames the defaults in place. There
+is **no** `user.create` hook any more, and sign-up on either platform writes nothing but the
+account: `apps/e2e`'s `signUpClient` and `apps/demo-seed` call `ensureDefaults` themselves for
+that reason.
 
 Migration `0006` is the exception that proves the rule: adding `categories.color` had to give
 existing rows something, and `DEFAULT 'blue'` alone would have left a user with twenty
@@ -1264,6 +1275,14 @@ both modes. A budget meter's fill states the **reading**
 (green on track, yellow close, red overspent) while the category's own ink stays in the swatch
 beside its name.
 
+**Onboarding is the web's four steps, stacked.** `modules/onboarding/` mirrors the web module and
+reads the same `packages/client` hooks and form; the list steps reuse each module's own rows and
+create/edit sheets rather than drawing their own. The route is pushed by `AuthGate`, never by a
+screen: sign-in, sign-up and finishing onboarding only change the session, and the gate redirects
+on the flag it reads. A screen that navigated itself after `updateUser` would race the session
+refetch better-auth starts on that path, and the gate — still reading `onboardingCompleted: false`
+— would bounce it back to step one.
+
 **Auth is cookie-based, through `@better-auth/expo`.** The plugin keeps better-auth's cookie in
 the OS keychain and replays it, and identifies the app with an `expo-origin` header — which is why
 `packages/auth` trusts `kivo://` and the Hono CORS config allows that header. The tRPC client is a
@@ -1493,10 +1512,12 @@ per platform primitive: the pre-session mirror is `AsyncStorage` under the same
 about the catalogs is native-aware, which is the point — a key added for a phone
 screen is a key the web can render, and a reworded message moves both.
 
-Default category names are **data, not copy**: they are per-user rows written at
-sign-up by `ensureDefaultCategories`, in English, and the user can rename them.
-Nothing translates existing rows, and nothing should — renaming a category the
-user may already have edited would be worse than leaving it.
+Default category names are **data, not copy**: they are per-user rows written by
+onboarding's first step in the language it saved, and the user can rename them.
+The only translation of existing rows is `ensureDefaults` renaming a set the user
+has not touched; once anything in it has been renamed, added or removed, nothing
+translates it — renaming a category the user may already have edited would be
+worse than leaving it.
 
 ### Money
 
