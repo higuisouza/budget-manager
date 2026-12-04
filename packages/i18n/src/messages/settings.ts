@@ -104,4 +104,32 @@ export const settings = {
     en: "Preferences updated successfully",
     "pt-BR": "Preferências atualizadas com sucesso",
   },
+  "settings.reset.title": { en: "Reset account", "pt-BR": "Redefinir conta" },
+  "settings.reset.description": {
+    en: "Delete every transaction, recurring series, statement, budget, wallet, card and category, and set the account up again from scratch. Your sign-in and preferences are kept.",
+    "pt-BR": "Exclui todas as transações, séries recorrentes, faturas, orçamentos, carteiras, cartões e categorias, e configura a conta do zero. Seu acesso e suas preferências são mantidos.",
+  },
+  "settings.reset.open": { en: "Reset account…", "pt-BR": "Redefinir conta…" },
+  "settings.reset.confirmTitle": {
+    en: "Reset your account?",
+    "pt-BR": "Redefinir sua conta?",
+  },
+  "settings.reset.confirmDescription": {
+    en: "This permanently deletes all of your financial data and cannot be undone. You will go through the setup again afterwards.",
+    "pt-BR": "Isso exclui permanentemente todos os seus dados financeiros e não pode ser desfeito. Depois, você passará pela configuração novamente.",
+  },
+  "settings.reset.phrase": { en: "RESET", "pt-BR": "REDEFINIR" },
+  "settings.reset.confirmLabel": {
+    en: "Type {phrase} to confirm",
+    "pt-BR": "Digite {phrase} para confirmar",
+  },
+  "settings.reset.submit": {
+    en: "Delete everything",
+    "pt-BR": "Excluir tudo",
+  },
+  "settings.reset.submitting": { en: "Resetting…", "pt-BR": "Redefinindo…" },
+  "settings.reset.done": {
+    en: "Your account was reset",
+    "pt-BR": "Sua conta foi redefinida",
+  },
 } as const satisfies MessageTable;

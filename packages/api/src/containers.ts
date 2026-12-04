@@ -1,4 +1,5 @@
 import { db } from "@budget-manager/db";
+import { AccountRepository, AccountService } from "./modules/account";
 import { BudgetRepository, BudgetService } from "./modules/budget";
 import { CategoryRepository, CategoryService } from "./modules/category";
 import {
@@ -11,6 +12,7 @@ import { TransactionRepository, TransactionService } from "./modules/transaction
 import { WalletRepository, WalletService } from "./modules/wallet";
 
 const walletRepository = new WalletRepository(db);
+const accountRepository = new AccountRepository(db);
 const categoryRepository = new CategoryRepository(db);
 const transactionRepository = new TransactionRepository(db);
 const dashboardRepository = new DashboardRepository(db);
@@ -19,6 +21,7 @@ const recurringRepository = new RecurringRepository(db);
 const budgetRepository = new BudgetRepository(db);
 
 const walletService = new WalletService(walletRepository);
+const accountService = new AccountService(accountRepository);
 const categoryService = new CategoryService(categoryRepository);
 const creditCardService = new CreditCardService(creditCardRepository);
 const transactionService = new TransactionService(
@@ -33,6 +36,7 @@ const recurringService = new RecurringService(
 );
 
 export const services = {
+  account: accountService,
   wallet: walletService,
   category: categoryService,
   transaction: transactionService,

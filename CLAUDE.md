@@ -265,6 +265,20 @@ a bill still ahead of them. Generated occurrences are the deliberate exception a
 written as `waiting_payment` even in the past (see the demo-seed notes above), because a series
 lays down rows nobody has confirmed yet.
 
+**Resetting the account is the one thing on that screen that *is* a tRPC module.** `account.reset`
+deletes every row the user owns (occurrences, series, statements, budget periods and budgets,
+cards, wallets, categories) and flips `onboardingCompleted` back to `false`, all in **one** database
+transaction, so a failure part-way can never leave a half-wiped ledger; it has to stay one
+transaction because the `user` write is what reopens onboarding, which is what rebuilds wallets,
+cards and the default categories. The `user`, `session` and `account` rows, and the preferences on
+them, are kept. Delete order follows the foreign keys rather than the cascades, and
+`AccountRepository.reset` must name any new per-user table. The web section asks the reader to type
+a localized phrase (`settings.reset.phrase`) before the button enables, then drops the whole query
+cache and navigates to `/onboarding`. Native does the same in a bottom sheet, then notifies better-auth's
+`$sessionSignal` (a tRPC write is invisible to `useSession`) so `AuthGate` routes to onboarding, and
+clears the widget snapshot. `apps/e2e/src/api/account.test.ts` pins that nothing is left
+behind and that other accounts are untouched.
+
 Every mutation on that screen goes through `runAuthAction` (`@budget-manager/client`),
 which turns better-auth's `{ data, error }` into a thrown `AuthActionError` so the shared
 `MutationCache` toast fires; `getErrorMessage` special-cases it to surface the library's own
