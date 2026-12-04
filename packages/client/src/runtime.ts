@@ -9,7 +9,11 @@ import {
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 
-import { getErrorMessage, isUnauthorizedError } from "./errors";
+import {
+  getErrorMessage,
+  isSubscriptionRequiredError,
+  isUnauthorizedError,
+} from "./errors";
 import {
   classifySyncError,
   createOutbox,
@@ -146,13 +150,19 @@ export function createClientRuntime(options: ClientRuntimeOptions): ClientRuntim
         // An expired session will not un-expire on a retry, and retrying it three
         // times only delays the redirect to the login screen.
         retry: (failureCount, error) =>
-          !isUnauthorizedError(error) && failureCount < 2,
+          !isUnauthorizedError(error) &&
+          !isSubscriptionRequiredError(error) &&
+          failureCount < 2,
       },
       mutations: options.offline ? { networkMode: "always" } : {},
     },
 
     queryCache: new QueryCache({
       onError: (error, query) => {
+        if (isSubscriptionRequiredError(error)) {
+          return;
+        }
+
         options.toast.error(getErrorMessage(error), {
           action: {
             label: t("common.retry"),

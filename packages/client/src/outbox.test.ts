@@ -79,6 +79,16 @@ describe("classifySyncError", () => {
     expect(classifySyncError(trpcError("UNAUTHORIZED"))).toBe("stop");
   });
 
+  test("stops while the subscription has lapsed", () => {
+    expect(
+      classifySyncError(
+        Object.assign(new Error("FORBIDDEN"), {
+          data: { code: "FORBIDDEN", subscriptionRequired: true },
+        }),
+      ),
+    ).toBe("stop");
+  });
+
   test("rejects what the server refused on its merits", () => {
     expect(classifySyncError(trpcError("BAD_REQUEST"))).toBe("reject");
     expect(classifySyncError(trpcError("NOT_FOUND"))).toBe("reject");

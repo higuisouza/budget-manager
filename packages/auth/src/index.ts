@@ -6,6 +6,8 @@ import { expo } from "@better-auth/expo";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
+import { polarPlugin } from "./polar";
+
 /**
  * The native app has no browser origin: `@better-auth/expo` identifies itself
  * with an `expo-origin` header carrying the app's scheme, which has to be
@@ -37,6 +39,8 @@ function trustedOrigins() {
 }
 
 export function createAuth(db: Db = sharedDb) {
+  const polar = polarPlugin(db);
+
   return betterAuth({
     database: drizzleAdapter(db, {
       provider: "pg",
@@ -65,7 +69,7 @@ export function createAuth(db: Db = sharedDb) {
         httpOnly: true,
       },
     },
-    plugins: [expo()],
+    plugins: polar ? [expo(), polar] : [expo()],
   });
 }
 

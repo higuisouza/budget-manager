@@ -51,18 +51,23 @@ const RETRYABLE_CODES = new Set([
   "CLIENT_CLOSED_REQUEST",
 ]);
 
-function errorCode(error: unknown): string | undefined {
+type ErrorData = { code?: unknown; subscriptionRequired?: unknown } | null;
+
+function errorData(error: unknown): ErrorData | undefined {
   if (typeof error !== "object" || error === null || !("data" in error)) {
     return undefined;
   }
 
-  const { data } = error as { data?: { code?: unknown } | null };
-
-  return typeof data?.code === "string" ? data.code : undefined;
+  return (error as { data?: ErrorData }).data;
 }
 
 export function classifySyncError(error: unknown): SyncVerdict {
-  const code = errorCode(error);
+  const data = errorData(error);
+  const code = typeof data?.code === "string" ? data.code : undefined;
+
+  if (data?.subscriptionRequired === true) {
+    return "stop";
+  }
 
   if (code === undefined || RETRYABLE_CODES.has(code)) {
     return "retry";

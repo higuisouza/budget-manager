@@ -291,10 +291,11 @@ Workspace packages export raw TypeScript from `src/` (no build step) — only `a
 
 ### Backend layering (packages/api)
 
-`packages/api/src/index.ts` builds the tRPC instance and exports `publicProcedure` / `protectedProcedure`. Two middlewares matter:
+`packages/api/src/index.ts` builds the tRPC instance and exports `publicProcedure` / `protectedProcedure` / `subscribedProcedure`. Three middlewares matter:
 
 - `requireSession` narrows `ctx.session` to non-null for `protectedProcedure`.
-- `mapDomainErrors` translates the domain errors in `errors.ts` (`NotFoundError` → `NOT_FOUND`, `ConflictError` → `CONFLICT`). Services throw those; they never build `TRPCError`s. Unmapped errors become `INTERNAL_SERVER_ERROR` and the formatter replaces the message with a generic string, so internals never leak.
+- `mapDomainErrors` translates the domain errors in `errors.ts` (`NotFoundError` → `NOT_FOUND`, `ConflictError` → `CONFLICT`, `SubscriptionRequiredError` → `FORBIDDEN`). Services throw those; they never build `TRPCError`s. Unmapped errors become `INTERNAL_SERVER_ERROR` and the formatter replaces the message with a generic string, so internals never leak.
+- the paywall, which is what `subscribedProcedure` adds on top of `protectedProcedure`. **Every feature router is built from `subscribedProcedure`** — see Subscriptions, below.
 
 A feature is a directory under `src/modules/<feature>/` with `routes.ts` (thin — reads `ctx.session.user.id`, delegates), `service.ts` (rules, throws domain errors), `repository.ts` (Drizzle queries), `validators.ts` (tRPC inputs composed from `@budget-manager/schemas`), and a barrel `index.ts`. Services are instantiated once in `containers.ts` and reach handlers as `ctx.services` via `context.ts` — repositories take `Db` in their constructor, so nothing imports `db` directly.
 
@@ -585,6 +586,119 @@ everything they scope, the same grammar the dashboard uses. The route loader pre
 `getMonth` with an **explicit** `currentMonth()`, not a bare call: the page asks for that key,
 and a bare prefetch would sit under a different one and leave the card loading on every visit.
 `BudgetMeter` is shared by the page and the dashboard widget, so one bar renders both.
+
+### Subscriptions
+
+**The app is paid, and nobody uses it without an active subscription — a trial or a plan.**
+Access is one boolean derived in one place, `deriveSubscriptionAccess`
+(`modules/subscription/access.ts`, unit tested), over at most one row per user in
+`subscriptions` — and that row is **Polar's, mirrored**. Nothing about a subscription is
+computed here: the trial is a Polar trial, with Polar's `trialing` status and Polar's
+`trialStart`/`trialEnd` dates, exactly like the paid period that follows it.
+
+**A row exists if and only if Polar has reported a subscription for that account.** Sign-up
+writes nothing (better-auth's `createCustomerOnSignUp` gives the account a Polar *customer*,
+not a subscription), so a fresh account has **no row**, and no row is `none` — the paywall, with
+the trial still ahead of it rather than behind. The reader starts the trial by going through
+checkout, which is also what makes the trial enforceable: Polar owns the clock, the card and the
+conversion to a paid period, and a webhook tells us. **The trial length lives on the Polar
+product**, not here; `TRIAL_DAYS` is the number the copy advertises and has to be kept in step
+with it.
+
+Four consequences worth knowing:
+
+- **A trial ends on `trialEndsAt`, and we do not wait for Polar to say so.** The status is still
+  `trialing` for however long it takes the webhook to arrive, so the rule refuses a `trialing`
+  row whose trial end has passed rather than trusting the status alone.
+- **`past_due` still grants access**, bounded by `currentPeriodEnd`: Polar keeps dunning a
+  failed renewal, and the period already paid for is what that date measures. When it passes
+  with the status unchanged the reader falls to the paywall, so **nothing has to run on a
+  schedule** to shut an unpaid account off. A `canceled` subscription is refused immediately; a
+  subscription merely *set* to cancel (`cancelAtPeriodEnd`) is not.
+- **The paywall is a middleware, and the routers are what carry it.** `subscribedProcedure`
+  is `protectedProcedure` plus `SubscriptionService.requireAccess`, and every feature router —
+  wallet, category, transaction, credit-card, recurring, budget, dashboard — is built from it.
+  Deliberately *not* behind it: better-auth's own routes (which is how a locked-out reader still
+  signs in and pays), `privateData`, and `subscription.status` itself — the paywall cannot be
+  behind the paywall, or an expired account has no way to learn why it is expired.
+- **An unconfigured deployment lets through the accounts Polar has never reported on, and only
+  those.** With the trial living in Polar, a machine with no Polar organisation behind it can no
+  longer *start* one, so refusing every account would leave `bun run dev`, `apps/e2e` and
+  `apps/demo-seed` with an app nobody can open. So `SubscriptionService` answers a missing row
+  with `unmanaged` when `isBillingConfigured` is false. The escape hatch is deliberately
+  narrow — a row that *does* exist is honoured either way, which is what keeps the gate itself
+  testable without Polar credentials — and the server warns on boot when it is taken in
+  production.
+
+**The refusal is a `FORBIDDEN` the client can act on rather than merely report.** A tenant-scoped
+miss is forbidden too, so `SubscriptionRequiredError` is flagged onto the payload by the error
+formatter (`subscriptionRequired: true`) and `isSubscriptionRequiredError`
+(`@budget-manager/client`) is what reads it. The client answers it by *navigating*: the query
+cache suppresses its toast (every query on a page fails at once, and a stack of identical plates
+would bury the redirect) and the retry rule skips it, exactly as it skips an expired session.
+
+**Polar is wired through better-auth, not through a module of ours.** `packages/auth/src/polar.ts`
+registers `@polar-sh/better-auth` with `createCustomerOnSignUp` — so every account has a Polar
+customer whose `externalId` *is* the better-auth user id, which is how a webhook names the account
+it belongs to without a lookup table — plus `checkout` (one product, under the `subscription`
+slug), `portal` and `webhooks`. Every subscription lifecycle event writes the same row through
+the same mapping (`applyPolarSubscription`, in `packages/db` because `packages/auth` cannot import
+`packages/api` without a cycle): Polar reports the whole subscription each time, so there is
+nothing to reconcile between events and no order they have to arrive in. **Polar is never called
+on a gated request** — the webhooks keep the row current, and asking it per request would put a
+third-party round trip in front of every screen.
+
+**A webhook may not move the row backwards.** Polar retries failed deliveries and promises no
+order, and one row per user means the last write wins — so a retried `subscription.updated` landing
+after `subscription.active` would regress a paying account to the paywall. `shouldApplyPolarSubscription`
+(`packages/schemas`, unit tested) is the guard: an event for the subscription already stored is
+applied only when its `modifiedAt` is not older, and an event for a *different* subscription is
+refused when the stored one is granting access and the incoming one is not — which is what stops a
+cancelled subscription's late revocation from killing the replacement the reader has already paid
+for. It reads under `SELECT … FOR UPDATE` inside a transaction, so two deliveries racing cannot
+both win. The rule is in TypeScript rather than a `setWhere` clause for the reason the balances
+note gives: there is no test database, so logic pushed into SQL is logic nothing verifies.
+
+**The checkout body is an allowlist, enforced in front of better-auth.** `@polar-sh/better-auth`
+forwards most of its request body straight to Polar: `products` is used unvalidated when no `slug`
+is given, and `allowTrial` / `trialInterval` / `trialIntervalCount` / `discountId` / `successUrl`
+pass through as sent. Left open, any signed-in reader could POST a thousand-year trial, a cheaper
+product from the same organisation, or a comp discount whose id they had seen. So `apps/server`
+owns `POST /api/auth/checkout` itself, runs `rejectCheckoutBody` (`packages/schemas`, unit tested)
+and only hands the request on when the body is exactly `{ slug: "subscription" }` — `redirect` is
+the one other key allowed. **A new field the app wants to send has to be allowed here first**,
+which is the point: the default is refusal.
+
+**Access requires *our* product, not any subscription.** `polarProductId` is compared against
+`POLAR_PRODUCT_ID` in `deriveSubscriptionAccess`, because an organisation that sells anything else
+— a second tier, a test product, a free one — would otherwise have every one of them unlock Kivo.
+The check is skipped when no product is configured, which is what keeps the dev stack and the unit
+tests free of Polar credentials.
+
+**Billing is optional configuration.** `POLAR_ACCESS_TOKEN`, `POLAR_WEBHOOK_SECRET` and
+`POLAR_PRODUCT_ID` are all-or-nothing (`isBillingConfigured`); with none of them set the plugin is
+not registered, there is nothing to sell, and the narrow escape hatch above is what keeps the dev
+stack usable. `billingEnabled` rides on the status payload so the paywall can say so instead of
+offering a button that 404s.
+
+On the client, `subscription.status` is the one query the guard, the paywall and the banner all
+read (`staleTime: 0` — a reader coming back from Polar's checkout has just changed the answer).
+`subscriptionCopy` and `subscriptionAction` (`@budget-manager/client`) are what turn a status into
+*which* words and *which* button, so the two paywalls cannot drift into disagreeing about what a
+state means; each app still writes its own rendering. The web's `/billing` route is a **sibling**
+of `_auth` rather than a child: the layout's `beforeLoad` sends a locked-out reader there, and a
+paywall inside the thing it guards would redirect to itself. `useSubscriptionGuard` covers the
+other case that `beforeLoad` cannot — the reader *sitting* on a screen when the trial runs out.
+The phone does the same two things from `AuthGate`, which is also where its `enabled` flag
+matters: the status route is protected, so it must not be asked before there is a session.
+`TrialBanner` (one per app, same rule via `subscriptionNeedsAttention`) speaks only in the last
+`TRIAL_WARNING_DAYS`, on a failed renewal, or on a subscription already set to end — a banner
+that is always there is a banner nobody reads.
+
+Checkout and the portal are Polar's own web pages on both platforms. The web lets better-auth's
+redirect fetch plugin follow the `{ url, redirect }` payload; the phone has no `window` for that
+plugin to use, so the URL comes back and `expo-web-browser` opens it — and `openBrowserAsync`
+resolving on dismiss is exactly when the status is re-read.
 
 ### Frontend (apps/web)
 

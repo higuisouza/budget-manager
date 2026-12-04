@@ -78,6 +78,27 @@
       "when": 1786146288539,
       "tag": "0010_illegal_swarm",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1786152114294,
+      "tag": "0011_known_silver_sable",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1786156600280,
+      "tag": "0012_absurd_thunderbolt_ross",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1786230205030,
+      "tag": "0013_lethal_scarlet_spider",
+      "breakpoints": true
     }
   ]
 }
