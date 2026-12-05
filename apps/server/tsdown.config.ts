@@ -5,5 +5,9 @@ export default defineConfig({
   format: "esm",
   outDir: "./dist",
   clean: true,
-  noExternal: [/@budget-manager\/.*/],
+  dts: false,
+  deps: {
+    alwaysBundle: [/.*/],
+    onlyBundle: false,
+  },
 });
