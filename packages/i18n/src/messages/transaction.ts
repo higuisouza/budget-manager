@@ -370,6 +370,26 @@ export const transaction = {
     en: "Transaction deleted successfully",
     "pt-BR": "Transação excluída com sucesso",
   },
+  "transaction.bulkPaid.trigger": {
+    en: "Mark {count} past due as paid",
+    "pt-BR": "Marcar {count} vencidas como pagas",
+  },
+  "transaction.bulkPaid.title": {
+    en: "Mark past due as paid?",
+    "pt-BR": "Marcar vencidas como pagas?",
+  },
+  "transaction.bulkPaid.description": {
+    en: "{count} transactions on this page are dated today or earlier and still waiting. They will be marked as paid.",
+    "pt-BR": "{count} transações nesta página são de hoje ou antes e ainda estão pendentes. Elas serão marcadas como pagas.",
+  },
+  "transaction.bulkPaid.confirm": {
+    en: "Mark as paid",
+    "pt-BR": "Marcar como pagas",
+  },
+  "transaction.bulkPaid.toast": {
+    en: "Transactions marked as paid",
+    "pt-BR": "Transações marcadas como pagas",
+  },
   "transaction.toast.markedPaid": {
     en: "Transaction marked as paid",
     "pt-BR": "Transação marcada como paga",

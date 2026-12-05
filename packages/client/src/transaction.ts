@@ -3,7 +3,7 @@ import {
   FILTER_ALL,
   type TransactionKind,
   type TransactionRepeats,
-  type TransactionStatus,
+  TransactionStatus,
 } from "@budget-manager/schemas";
 import { currentMonthRange } from "./date-range";
 import { PAGE_SIZE, toOffset } from "./pagination";
@@ -231,4 +231,28 @@ export function transactionSummaryQueryInput(
   filters?: TransactionFiltersState,
 ): TransactionFiltersInput {
   return transactionFiltersInput(filters);
+}
+
+export function pastDuePendingIds(
+  rows: readonly Pick<
+    TransactionRow,
+    "id" | "status" | "occurrenceDate" | "transferGroupId"
+  >[],
+  today: string,
+) {
+  const seenGroups = new Set<string>();
+  const ids: string[] = [];
+
+  for (const row of rows) {
+    if (row.status !== TransactionStatus.WAITING_PAYMENT || row.occurrenceDate > today) continue;
+
+    if (row.transferGroupId) {
+      if (seenGroups.has(row.transferGroupId)) continue;
+      seenGroups.add(row.transferGroupId);
+    }
+
+    ids.push(row.id);
+  }
+
+  return ids;
 }

@@ -13,6 +13,7 @@ import {
 import { Skeleton } from "@budget-manager/ui/components/skeleton";
 import { CreateTransactionMenu } from "../components/create-transaction-menu";
 import { ExportTransactionsButton } from "../components/export-transactions-button";
+import { MarkPastDuePaidButton } from "../components/mark-past-due-paid-button";
 import { TransactionPeriodFilter } from "../components/transaction-period-filter";
 import { TransactionFilters } from "../components/transaction-list/transaction-filters";
 import { TransactionRows } from "../components/transaction-list/transaction-rows";
@@ -83,6 +84,7 @@ export default function ListTransactionsPage() {
         </Empty>
       ) : (
         <>
+          <MarkPastDuePaidButton rows={data.rows} />
           {data.rows.length === 0 ? (
             <Empty>
               <EmptyHeader>

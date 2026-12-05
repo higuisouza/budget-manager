@@ -688,6 +688,23 @@ export class TransactionService {
     return updated;
   }
 
+  async markPaidMany({ ids, userId }: { ids: string[]; userId: string }) {
+    let count = 0;
+
+    for (const id of new Set(ids)) {
+      const existing = await this.repository.findById({ id, userId });
+
+      if (existing?.status !== TransactionStatus.WAITING_PAYMENT) {
+        continue;
+      }
+
+      await this.markPaid({ id, userId });
+      count += 1;
+    }
+
+    return { count };
+  }
+
   async delete({ id, userId }: { id: string; userId: string }) {
     const existing = await this.repository.findById({ id, userId });
 
