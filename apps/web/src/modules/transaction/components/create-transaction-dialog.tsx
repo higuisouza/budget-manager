@@ -15,12 +15,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@budget-manager/ui/components/dialog";
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useCreateRecurringMutation } from "@budget-manager/client/react";
 import { useWalletOptionsQuery } from "@budget-manager/client/react";
 import { useTransactionForm } from "@budget-manager/client/react";
 import { useCreateTransactionMutation } from "@budget-manager/client/react";
-import { todayAsDateString } from "@budget-manager/client";
+import {
+  preferredWalletId,
+  todayAsDateString,
+} from "@budget-manager/client";
+import { readLastWalletId, rememberLastWalletId } from "@/lib/last-wallet";
 import {
   NO_REPEAT_STATE,
   RepeatsFields,
@@ -45,7 +49,8 @@ export function CreateTransactionDialog({
   const [repeat, setRepeat] = useState<RepeatState>(NO_REPEAT_STATE);
 
   const { data: wallets } = useWalletOptionsQuery();
-  const firstWalletId = wallets?.[0]?.id ?? "";
+  const firstWalletId = preferredWalletId(wallets, readLastWalletId());
+  const addAnother = useRef(false);
 
   const form = useTransactionForm({
     defaultValues: {
@@ -81,6 +86,16 @@ export function CreateTransactionDialog({
               : null,
           startsOn: values.occurrenceDate,
         });
+      }
+
+      rememberLastWalletId(values.walletId);
+
+      if (addAnother.current) {
+        addAnother.current = false;
+        form.reset({ ...values, name: "", amountCents: 0, notes: null });
+        setRepeat(NO_REPEAT_STATE);
+
+        return;
       }
 
       handleOpenChange(false);
@@ -130,7 +145,29 @@ export function CreateTransactionDialog({
           />
           <form.Subscribe selector={(state) => state.isSubmitting}>
             {(isSubmitting) => (
-              <Button type="submit" form={formId} disabled={isSubmitting}>
+              <Button
+                type="submit"
+                form={formId}
+                variant="outline"
+                disabled={isSubmitting}
+                onClick={() => {
+                  addAnother.current = true;
+                }}
+              >
+                {t("transaction.create.submitAndAddAnother")}
+              </Button>
+            )}
+          </form.Subscribe>
+          <form.Subscribe selector={(state) => state.isSubmitting}>
+            {(isSubmitting) => (
+              <Button
+                type="submit"
+                form={formId}
+                disabled={isSubmitting}
+                onClick={() => {
+                  addAnother.current = false;
+                }}
+              >
                 {isSubmitting
                   ? t("common.creating")
                   : repeat.enabled

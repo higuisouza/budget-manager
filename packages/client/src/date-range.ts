@@ -200,3 +200,8 @@ export function isWholeMonthRange(value: DateRangeValue) {
 export function todayAsDateString() {
   return formatIsoDate(new Date());
 }
+
+/** The day before today, for the "it was yesterday" correction most entries need. */
+export function yesterdayAsDateString() {
+  return formatIsoDate(addDays(new Date(), -1));
+}

@@ -17,6 +17,7 @@ import { Field, FieldGroup, FieldRow } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useCategoryItems } from "@/modules/category/components/category-items";
+import { DateQuickPicks } from "@/components/date-quick-picks";
 
 export function CardPurchaseFormFields({
   form,
@@ -92,6 +93,10 @@ export function CardPurchaseFormFields({
                 label={t("common.date")}
                 value={field.state.value}
                 invalid={isFieldInvalid(field)}
+                onValueChange={field.handleChange}
+              />
+              <DateQuickPicks
+                value={field.state.value}
                 onValueChange={field.handleChange}
               />
             </Field>

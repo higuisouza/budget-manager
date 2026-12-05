@@ -23,6 +23,8 @@ export const common = {
   "common.currency": { en: "Currency", "pt-BR": "Moeda" },
   "common.amount": { en: "Amount", "pt-BR": "Valor" },
   "common.date": { en: "Date", "pt-BR": "Data" },
+  "common.today": { en: "Today", "pt-BR": "Hoje" },
+  "common.yesterday": { en: "Yesterday", "pt-BR": "Ontem" },
   "common.status": { en: "Status", "pt-BR": "Situação" },
   "common.notes": { en: "Notes", "pt-BR": "Observações" },
   "common.notesOptional": {

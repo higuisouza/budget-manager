@@ -122,6 +122,10 @@ export const transaction = {
     en: "Create Transaction",
     "pt-BR": "Criar transação",
   },
+  "transaction.create.submitAndAddAnother": {
+    en: "Save and add another",
+    "pt-BR": "Salvar e adicionar outra",
+  },
   "transaction.create.submit": {
     en: "Create transaction",
     "pt-BR": "Criar transação",

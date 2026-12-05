@@ -87,3 +87,18 @@ export function walletsQueryInput(
 
   return input;
 }
+
+/**
+ * The wallet a new entry starts on: the one used last, while it is still offered,
+ * otherwise the first. A wallet archived or deleted since simply stops winning.
+ */
+export function preferredWalletId(
+  wallets: readonly { id: string }[] | undefined,
+  lastUsedId: string | null,
+) {
+  if (lastUsedId && wallets?.some((wallet) => wallet.id === lastUsedId)) {
+    return lastUsedId;
+  }
+
+  return wallets?.[0]?.id ?? "";
+}

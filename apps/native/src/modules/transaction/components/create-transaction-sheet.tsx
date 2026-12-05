@@ -1,4 +1,4 @@
-import { todayAsDateString } from "@budget-manager/client";
+import { preferredWalletId, todayAsDateString } from "@budget-manager/client";
 import {
   useCreateRecurringMutation,
   useCreateTransactionMutation,
@@ -13,10 +13,12 @@ import {
   TransactionStatus,
 } from "@budget-manager/schemas";
 import { useSelector } from "@tanstack/react-form";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { Button } from "@/components/ui/button";
 import { FormSheet } from "@/components/ui/form-sheet";
 import { useResetOnOpen } from "@/hooks/use-reset-on-open";
+import { useLastWalletId } from "@/lib/last-wallet";
 import {
   NO_REPEAT_STATE,
   RepeatsFields,
@@ -41,7 +43,9 @@ export function CreateTransactionSheet({
   const [repeat, setRepeat] = useState<RepeatState>(NO_REPEAT_STATE);
 
   const { data: wallets } = useWalletOptionsQuery();
-  const firstWalletId = wallets?.[0]?.id ?? "";
+  const [lastWalletId, rememberWallet] = useLastWalletId();
+  const firstWalletId = preferredWalletId(wallets, lastWalletId);
+  const addAnother = useRef(false);
 
   const form = useTransactionForm({
     defaultValues: {
@@ -79,6 +83,16 @@ export function CreateTransactionSheet({
         });
       }
 
+      rememberWallet(values.walletId);
+
+      if (addAnother.current) {
+        addAnother.current = false;
+        form.reset({ ...values, name: "", amountCents: 0, notes: null });
+        setRepeat(NO_REPEAT_STATE);
+
+        return;
+      }
+
       handleOpenChange(false);
     },
   });
@@ -99,10 +113,16 @@ export function CreateTransactionSheet({
   // last visit should win — `dontUpdateMeta` keeps that from marking the field touched
   // and revealing an error the user has not caused.
   useEffect(() => {
-    if (firstWalletId && !form.getFieldValue("walletId")) {
+    const current = form.getFieldValue("walletId");
+    const untouched = !form.getFieldMeta("walletId")?.isTouched;
+
+    if (
+      firstWalletId &&
+      (!current || (untouched && !defaults?.walletId && current !== firstWalletId))
+    ) {
       form.setFieldValue("walletId", firstWalletId, { dontUpdateMeta: true });
     }
-  }, [firstWalletId, form]);
+  }, [firstWalletId, form, defaults?.walletId]);
 
   const isSubmitting = useSelector(form.store, (state) => state.isSubmitting);
 
@@ -119,11 +139,23 @@ export function CreateTransactionSheet({
       }
       submittingLabel={t("common.creating")}
       isSubmitting={isSubmitting}
-      onSubmit={() => void form.handleSubmit()}
+      onSubmit={() => {
+        addAnother.current = false;
+        void form.handleSubmit();
+      }}
     >
       <TransactionFormFields form={form}>
         <RepeatsFields value={repeat} onChange={setRepeat} />
       </TransactionFormFields>
+      <Button
+        variant="outline"
+        label={t("transaction.create.submitAndAddAnother")}
+        disabled={isSubmitting}
+        onPress={() => {
+          addAnother.current = true;
+          void form.handleSubmit();
+        }}
+      />
     </FormSheet>
   );
 }

@@ -551,6 +551,14 @@ Two things about it are load-bearing:
 - **Every destructive action is still confirmed through an `AlertDialog`, series included.**
   Pause/resume stays unconfirmed on purpose — it is reversible from the same place.
 
+**Entering a run of rows is quick on purpose.** The plain create dialog/sheet has `Save and add
+another`, which submits and resets only name, amount and notes (wallet, date, kind and category
+stay, since a run of receipts usually shares them). Every transaction form puts `Today` /
+`Yesterday` chips (`DateQuickPicks`) under its date picker. The plain form preselects the
+**last-used wallet** (`preferredWalletId`, falling back to the first wallet when that one is gone),
+remembered per device under `kivo-last-wallet` (localStorage on the web, AsyncStorage on the
+phone); a duplicate's own wallet still wins.
+
 **Duplicate opens the create dialog of the row's own shape, filled in from it** (web dialog,
 native sheet). `duplicateDraft` (`packages/client`, unit tested) is the one rule for what is
 copied: the movement (name, amount, notes, account, category, kind) and never when it happened —

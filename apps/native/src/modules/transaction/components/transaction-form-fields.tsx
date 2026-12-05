@@ -23,6 +23,7 @@ import { Field, FieldGroup, FieldRow } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useCategoryItems } from "@/modules/category/components/category-items";
+import { DateQuickPicks } from "@/components/date-quick-picks";
 
 const KIND_TO_CATEGORY_TYPE: Record<TransactionFormKind, CategoryType> = {
   [TransactionKind.INCOME]: CategoryType.INCOME,
@@ -129,6 +130,10 @@ export function TransactionFormFields({
                 label={t("common.date")}
                 value={field.state.value}
                 invalid={isFieldInvalid(field)}
+                onValueChange={field.handleChange}
+              />
+              <DateQuickPicks
+                value={field.state.value}
                 onValueChange={field.handleChange}
               />
             </Field>
