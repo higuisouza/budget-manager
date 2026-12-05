@@ -8,6 +8,30 @@ import type { MessageTable } from "./table";
  * names have.
  */
 export const transactionImport = {
+  "transaction.export.trigger": {
+    en: "Export CSV",
+    "pt-BR": "Exportar CSV",
+  },
+  "transaction.export.label": {
+    en: "Export the transactions in view as CSV",
+    "pt-BR": "Exportar as transações em exibição como CSV",
+  },
+  "transaction.export.exporting": {
+    en: "Exporting…",
+    "pt-BR": "Exportando…",
+  },
+  "transaction.export.fileName": {
+    en: "kivo-transactions-{from}-to-{to}.csv",
+    "pt-BR": "kivo-transacoes-{from}-a-{to}.csv",
+  },
+  "transaction.export.share": {
+    en: "Share transactions",
+    "pt-BR": "Compartilhar transações",
+  },
+  "transaction.export.shareFailed": {
+    en: "The export could not be shared",
+    "pt-BR": "Não foi possível compartilhar a exportação",
+  },
   "transaction.import.trigger": {
     en: "Import transactions",
     "pt-BR": "Importar transações",

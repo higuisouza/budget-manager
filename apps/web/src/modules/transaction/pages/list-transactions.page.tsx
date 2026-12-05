@@ -12,6 +12,7 @@ import {
 } from "@budget-manager/ui/components/empty";
 import { Skeleton } from "@budget-manager/ui/components/skeleton";
 import { CreateTransactionMenu } from "../components/create-transaction-menu";
+import { ExportTransactionsButton } from "../components/export-transactions-button";
 import { TransactionPeriodFilter } from "../components/transaction-period-filter";
 import { TransactionFilters } from "../components/transaction-list/transaction-filters";
 import { TransactionRows } from "../components/transaction-list/transaction-rows";
@@ -49,6 +50,10 @@ export default function ListTransactionsPage() {
     <div>
       <PageHeader title={t("transaction.title")}>
         <TransactionPeriodFilter filters={filters} onFiltersChange={setFilters} />
+        <ExportTransactionsButton
+          filters={filters}
+          disabled={!data || data.total === 0}
+        />
         <CreateTransactionMenu />
       </PageHeader>
 
