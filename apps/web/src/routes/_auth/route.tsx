@@ -2,6 +2,7 @@ import { toOnboardingCompleted } from "@budget-manager/schemas";
 import { Outlet, createFileRoute, redirect } from "@tanstack/react-router";
 
 import Header, { Sidebar } from "@/components/header";
+import { QuickActionsProvider } from "@/components/quick-actions/quick-actions";
 import { TrialBanner } from "@/components/trial-banner";
 import { getCachedSession } from "@/lib/session";
 import { useSubscriptionGuard } from "@/modules/billing/components/use-subscription-guard";
@@ -39,15 +40,17 @@ function AuthLayout() {
   useSubscriptionGuard();
 
   return (
-    <div className="min-w-0 md:grid md:grid-cols-[16.5rem_minmax(0,1fr)]">
-      <Sidebar />
-      <div className="min-w-0">
-        <Header />
-        <div className="container mx-auto min-w-0 px-4 sm:px-6">
-          <TrialBanner />
-          <Outlet />
+    <QuickActionsProvider>
+      <div className="min-w-0 md:grid md:grid-cols-[16.5rem_minmax(0,1fr)]">
+        <Sidebar />
+        <div className="min-w-0">
+          <Header />
+          <div className="container mx-auto min-w-0 px-4 sm:px-6">
+            <TrialBanner />
+            <Outlet />
+          </div>
         </div>
       </div>
-    </div>
+    </QuickActionsProvider>
   );
 }

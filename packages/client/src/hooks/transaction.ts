@@ -60,6 +60,28 @@ export function useTransactionsQuery(
   });
 }
 
+export const QUICK_SEARCH_MIN_LENGTH = 2;
+export const QUICK_SEARCH_LIMIT = 8;
+
+export function useTransactionSearchQuery(term: string) {
+  const search = term.trim();
+
+  return useQuery({
+    ...api().transaction.getAll.queryOptions({
+      search,
+      limit: QUICK_SEARCH_LIMIT,
+      offset: 0,
+      order: "desc",
+    }),
+    enabled: search.length >= QUICK_SEARCH_MIN_LENGTH,
+    placeholderData: keepPreviousData,
+    select: (data) => ({
+      total: data.total,
+      rows: data.rows.map(toTransactionRow),
+    }),
+  });
+}
+
 /**
  * One row in the ledger's own shape, for a screen that only holds a projection of it
  * — the dashboard's awaiting-payment list — and still has to open the full record.

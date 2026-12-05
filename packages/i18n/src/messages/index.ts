@@ -12,6 +12,7 @@ import { nav } from "./nav";
 import { offline } from "./offline";
 import { onboarding } from "./onboarding";
 import { pagination } from "./pagination";
+import { quickActions } from "./quick-actions";
 import { recurring } from "./recurring";
 import { settings } from "./settings";
 import { subscription } from "./subscription";
@@ -41,6 +42,7 @@ export const messages = {
   ...offline,
   ...onboarding,
   ...pagination,
+  ...quickActions,
   ...recurring,
   ...settings,
   ...subscription,

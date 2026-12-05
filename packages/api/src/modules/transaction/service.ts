@@ -44,14 +44,16 @@ export class TransactionService {
     userId,
     limit,
     offset,
+    order = "asc",
     ...filters
   }: TransactionFilters & {
     userId: string;
     limit: number;
     offset: number;
+    order?: "asc" | "desc";
   }) {
     const [rows, total] = await Promise.all([
-      this.repository.getAll({ userId, limit, offset, ...filters }),
+      this.repository.getAll({ userId, limit, offset, order, ...filters }),
       this.repository.count({ userId, ...filters }),
     ]);
 

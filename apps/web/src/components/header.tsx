@@ -6,6 +6,7 @@ import { KivoLogo, KivoMark } from "./logo";
 import { MobileNav } from "./mobile-nav";
 import { ModeToggle } from "./mode-toggle";
 import { NAV_GROUPS, type NavLabel } from "./nav-links";
+import { SearchButton, SearchIconButton } from "./quick-actions/quick-actions";
 import UserMenu from "./user-menu";
 
 const NAV_LINK_CLASS =
@@ -49,6 +50,8 @@ export function Sidebar() {
       >
         <KivoLogo className="h-10" alt="" />
       </Link>
+
+      <SearchButton className="justify-start" />
 
       <nav
         aria-label={t("nav.main")}
@@ -97,6 +100,7 @@ export default function Header() {
           </Link>
         </div>
 
+        <SearchIconButton />
         <MobileNav />
       </div>
     </header>
