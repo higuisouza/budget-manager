@@ -1,4 +1,4 @@
-import type { WalletRow } from "@budget-manager/client";
+import { type WalletRow, walletAccountValue } from "@budget-manager/client";
 import { useEnumLabels } from "@budget-manager/client/react";
 import { useTranslate } from "@budget-manager/i18n/react";
 import { formatMinorUnits } from "@budget-manager/money";
@@ -6,6 +6,7 @@ import { useState } from "react";
 
 import { DetailRow, DetailSheet } from "@/components/detail-sheet";
 import { Button } from "@/components/ui/button";
+import { ViewTransactionsButton } from "@/components/view-transactions-button";
 
 import { ArchiveWalletSheet } from "./archive-wallet-sheet";
 import { EditWalletSheet } from "./edit-wallet-sheet";
@@ -43,6 +44,10 @@ export function WalletDetailSheet({
         negative={wallet.balanceCents < 0}
         actions={
           <>
+            <ViewTransactionsButton
+              search={{ account: walletAccountValue(wallet.id) }}
+              onNavigate={onClose}
+            />
             <Button
               variant="outline"
               label={t("common.edit")}

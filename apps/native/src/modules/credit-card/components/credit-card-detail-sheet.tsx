@@ -1,10 +1,11 @@
-import type { CreditCardRow } from "@budget-manager/client";
+import { cardAccountValue, type CreditCardRow } from "@budget-manager/client";
 import { useTranslate } from "@budget-manager/i18n/react";
 import { formatMinorUnits } from "@budget-manager/money";
 import { useState } from "react";
 
 import { DetailRow, DetailSheet } from "@/components/detail-sheet";
 import { Button } from "@/components/ui/button";
+import { ViewTransactionsButton } from "@/components/view-transactions-button";
 import { Text } from "@/components/ui/text";
 
 import { ArchiveCreditCardSheet } from "./archive-credit-card-sheet";
@@ -44,6 +45,10 @@ export function CreditCardDetailSheet({
         negative={card.outstandingCents > 0}
         actions={
           <>
+            <ViewTransactionsButton
+              search={{ account: cardAccountValue(card.id) }}
+              onNavigate={onClose}
+            />
             <Button
               variant="outline"
               label={t("creditCard.bills.trigger")}

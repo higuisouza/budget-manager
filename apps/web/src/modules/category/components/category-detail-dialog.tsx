@@ -1,5 +1,6 @@
 import { DetailRow, DetailSheet } from "@/components/detail-sheet";
 import type { CategoryRow } from "@budget-manager/client";
+import { ViewTransactionsLink } from "@/components/view-transactions-link";
 import { useEnumLabels } from "@budget-manager/client/react";
 import { useI18n } from "@budget-manager/i18n/react";
 import { Button } from "@budget-manager/ui/components/button";
@@ -45,6 +46,7 @@ export function CategoryDetailDialog({
         }
         actions={
           <>
+            <ViewTransactionsLink search={{ category: category.id }} />
             <Button variant="outline" onClick={() => setDialog("edit")}>
               {t("common.edit")}
             </Button>

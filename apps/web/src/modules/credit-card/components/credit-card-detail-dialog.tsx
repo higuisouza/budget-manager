@@ -1,5 +1,6 @@
 import { DetailRow, DetailSheet } from "@/components/detail-sheet";
-import type { CreditCardRow } from "@budget-manager/client";
+import { cardAccountValue, type CreditCardRow } from "@budget-manager/client";
+import { ViewTransactionsLink } from "@/components/view-transactions-link";
 import { useI18n } from "@budget-manager/i18n/react";
 import { Button } from "@budget-manager/ui/components/button";
 import { formatMinorUnits } from "@budget-manager/ui/lib/currency";
@@ -43,6 +44,7 @@ export function CreditCardDetailDialog({
         negative={card.outstandingCents > 0}
         actions={
           <>
+            <ViewTransactionsLink search={{ account: cardAccountValue(card.id) }} />
             <Button variant="outline" onClick={() => setDialog("bills")}>
               {t("creditCard.bills.trigger")}
             </Button>

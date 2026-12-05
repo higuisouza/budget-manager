@@ -9,7 +9,13 @@ import { useTranslate } from "@budget-manager/i18n/react";
 import { formatMinorUnits } from "@budget-manager/ui/lib/currency";
 import { CategoryLabel } from "@/modules/category/components/category-dot";
 import { categoryColorVarOrNeutral } from "@/modules/category/colors";
-import type { CategorySpend } from "@budget-manager/client";
+import {
+  type CategorySpend,
+  currentMonthRange,
+  monthParts,
+  TRANSACTION_CATEGORY_NONE,
+} from "@budget-manager/client";
+import { Link } from "@tanstack/react-router";
 
 /**
  * Each bar wears its category's own colour, so the same hue means the same
@@ -20,17 +26,21 @@ export function SpendingBreakdown({
   categories,
   currencyCode,
   monthLabel,
+  month,
   expenseCents,
 }: {
   categories: CategorySpend[];
   currencyCode: string;
   monthLabel: string;
+  month: string;
   expenseCents: number;
 }) {
   const t = useTranslate();
   const largest = categories[0]?.amountCents ?? 0;
   const ranked = categories.reduce((total, category) => total + category.amountCents, 0);
   const rest = expenseCents - ranked;
+  const { year, monthIndex } = monthParts(month);
+  const range = currentMonthRange(new Date(year, monthIndex, 1));
 
   return (
     <Card>
@@ -58,10 +68,21 @@ export function SpendingBreakdown({
                 largest > 0 ? (category.amountCents / largest) * 100 : 0;
 
               return (
-                <li
-                  key={category.categoryId ?? "uncategorized"}
-                  className="space-y-1.5"
-                >
+                <li key={category.categoryId ?? "uncategorized"}>
+                  <Link
+                    to="/transaction"
+                    search={{
+                      category: category.categoryId ?? TRANSACTION_CATEGORY_NONE,
+                      from: range.from,
+                      to: range.to,
+                    }}
+                    aria-label={t("dashboard.spending.open", {
+                      category: category.categoryId
+                        ? category.name
+                        : t("category.uncategorized"),
+                    })}
+                    className="-mx-2 block space-y-1.5 rounded-lg px-2 py-1 hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  >
                   <div className="flex flex-row items-baseline justify-between gap-4">
                     <CategoryLabel
                       color={category.color}
@@ -95,6 +116,7 @@ export function SpendingBreakdown({
                       }}
                     />
                   </div>
+                  </Link>
                 </li>
               );
             })}
