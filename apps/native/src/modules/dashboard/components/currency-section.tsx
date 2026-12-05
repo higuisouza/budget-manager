@@ -108,6 +108,7 @@ export function CurrencySection({
         incomeCents={summary.incomeCents}
         expenseCents={summary.expenseCents}
         netCents={summary.netCents}
+        trend={summary.trend}
       />
 
       {children}

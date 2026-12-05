@@ -50,6 +50,10 @@ export const dashboard = {
     "pt-BR": "Gasto em {month}",
   },
   "dashboard.stat.net": { en: "Net", "pt-BR": "Saldo" },
+  "dashboard.stat.change": {
+    en: "{change} vs {month}",
+    "pt-BR": "{change} vs. {month}",
+  },
   "dashboard.stat.net.hint": {
     en: "Income minus spending, pending rows included",
     "pt-BR": "Receitas menos gastos, incluindo pendentes",
