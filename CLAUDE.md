@@ -542,6 +542,13 @@ Two things about it are load-bearing:
 - **Every destructive action is still confirmed through an `AlertDialog`, series included.**
   Pause/resume stays unconfirmed on purpose — it is reversible from the same place.
 
+**Duplicate opens the create dialog of the row's own shape, filled in from it** (web dialog,
+native sheet). `duplicateDraft` (`packages/client`, unit tested) is the one rule for what is
+copied: the movement (name, amount, notes, account, category, kind) and never when it happened —
+the date and status fall back to the create form's own today/paid. A transfer fetches its other
+leg first; a card payment has no duplicate, since it settles one statement. Each create dialog
+takes an optional `defaults` partial for this, spread over its own defaults.
+
 **Wallet balances are derived, never stored.** `wallets.current_balance_cents` is dead —
 nothing writes it and it is absent from `WALLET_PUBLIC_COLUMNS`. `WalletService.getAll`
 instead pairs the wallet rows with `getMovementTotals`, whose query is deliberately a plain

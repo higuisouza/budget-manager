@@ -9,6 +9,7 @@ import { useTranslate } from "@budget-manager/i18n/react";
 import {
   RecurrenceType,
   TransactionKind,
+  type TransactionFormDto,
   TransactionStatus,
 } from "@budget-manager/schemas";
 import { useSelector } from "@tanstack/react-form";
@@ -28,9 +29,11 @@ import {
 export function CreateTransactionSheet({
   open,
   onOpenChange,
+  defaults,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  defaults?: Partial<TransactionFormDto>;
 }) {
   const t = useTranslate();
   const createMutation = useCreateTransactionMutation();
@@ -50,6 +53,7 @@ export function CreateTransactionSheet({
       walletId: firstWalletId,
       categoryId: null,
       notes: null,
+      ...defaults,
     },
     onSubmit: async (values) => {
       // One form, two destinations: a repeating transaction becomes a series, a

@@ -248,6 +248,10 @@ export const transaction = {
     en: "Mark as paid",
     "pt-BR": "Marcar como pago",
   },
+  "transaction.action.duplicate": {
+    en: "Duplicate",
+    "pt-BR": "Duplicar",
+  },
   "transaction.action.edit": { en: "Edit", "pt-BR": "Editar" },
   "transaction.action.editTransfer": {
     en: "Edit transfer",

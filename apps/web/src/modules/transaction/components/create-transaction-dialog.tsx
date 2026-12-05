@@ -2,6 +2,7 @@ import {
   RecurrenceType,
   TransactionKind,
   TransactionStatus,
+  type TransactionFormDto,
 } from "@budget-manager/schemas";
 import { useTranslate } from "@budget-manager/i18n/react";
 import { Button } from "@budget-manager/ui/components/button";
@@ -30,9 +31,11 @@ import { TransactionFormFields } from "./transaction-form-fields";
 export function CreateTransactionDialog({
   open,
   onOpenChange,
+  defaults,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  defaults?: Partial<TransactionFormDto>;
 }) {
   const t = useTranslate();
   const formId = useId();
@@ -54,6 +57,7 @@ export function CreateTransactionDialog({
       walletId: firstWalletId,
       categoryId: null,
       notes: null,
+      ...defaults,
     },
     onSubmit: async (values) => {
       // One form, two destinations: a repeating transaction becomes a series,

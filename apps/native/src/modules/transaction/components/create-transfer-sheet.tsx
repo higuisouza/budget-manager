@@ -4,7 +4,7 @@ import {
   useTransferForm,
 } from "@budget-manager/client/react";
 import { useTranslate } from "@budget-manager/i18n/react";
-import { TransactionStatus } from "@budget-manager/schemas";
+import { type TransferFormDto, TransactionStatus } from "@budget-manager/schemas";
 import { useSelector } from "@tanstack/react-form";
 
 import { FormSheet } from "@/components/ui/form-sheet";
@@ -16,9 +16,11 @@ import {
 export function CreateTransferSheet({
   open,
   onOpenChange,
+  defaults,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  defaults?: Partial<TransferFormDto>;
 }) {
   const t = useTranslate();
   const createMutation = useCreateTransferMutation();
@@ -32,6 +34,7 @@ export function CreateTransferSheet({
       fromWalletId: "",
       toWalletId: "",
       notes: null,
+      ...defaults,
     },
     onSubmit: async (values) => {
       await createMutation.mutateAsync(values);
