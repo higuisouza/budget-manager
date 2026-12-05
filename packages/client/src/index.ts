@@ -21,6 +21,7 @@ export * from "./pagination";
 export * from "./recurring";
 export * from "./subscription";
 export * from "./transaction";
+export * from "./duplicate";
 export * from "./transaction-import";
 export * from "./transaction-repeats";
 export * from "./wallet";

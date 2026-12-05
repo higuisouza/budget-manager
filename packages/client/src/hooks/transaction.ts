@@ -88,9 +88,13 @@ export type TransferLeg = {
 };
 
 /** A transfer is two rows sharing a group id; an editor needs both legs. */
-export function useTransferQuery(transferGroupId: string) {
+export function useTransferQuery(
+  transferGroupId: string,
+  { enabled = true }: { enabled?: boolean } = {},
+) {
   return useQuery({
     ...api().transaction.getTransfer.queryOptions({ transferGroupId }),
+    enabled,
     select: (rows): TransferLeg[] =>
       rows.map((row) => ({
         id: row.id,
