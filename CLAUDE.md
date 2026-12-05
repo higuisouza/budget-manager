@@ -1881,7 +1881,7 @@ library `import()`s inside a `try`: tsdown leaves an undeclared one external, an
 missing package with an auto-install that dies on the read-only filesystem (`bun is unable to write
 files: ReadOnlyFileSystem`). That is why `apps/server` declares `@opentelemetry/api`, which
 better-auth's instrumentation loads that way. `grep -oE 'import\("[^."][^"]*"\)' apps/server/dist/*.mjs`
-should find nothing. `/api/*` rewrites to the server service and the path prefix is stripped — **except** `/api/auth/*`, which is preserved so better-auth's route matching and generated callback URLs use one public base. `packages/env/src/server.ts` derives `BETTER_AUTH_URL`/`CORS_ORIGIN` from Vercel env vars when unset; both `trpc.ts` and `auth-client.ts` resolve the relative `/api` back to an absolute origin at runtime.
+should find nothing. `/api/*` rewrites to the server service and the path prefix is stripped — **except** `/api/auth/*`, which is preserved so better-auth's route matching and generated callback URLs use one public base. **Do not rely on that strip:** the `request.path` transform in `vercel.json` stopped being applied (the function saw `/api/trpc/...` and every query 404'd after sign-in), so `apps/server` mounts tRPC at both `/trpc/*` and `/api/trpc/*`, each with its own `endpoint`. `packages/env/src/server.ts` derives `BETTER_AUTH_URL`/`CORS_ORIGIN` from Vercel env vars when unset; both `trpc.ts` and `auth-client.ts` resolve the relative `/api` back to an absolute origin at runtime.
 
 **Production deploys migrate the database before they build.** The `web` service's `buildCommand`
 runs `db:migrate:deploy` (`packages/db/scripts/migrate-deploy.ts`) first, which applies pending
