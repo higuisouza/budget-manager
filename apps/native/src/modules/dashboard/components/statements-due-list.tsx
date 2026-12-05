@@ -1,4 +1,6 @@
 import type { StatementDue } from "@budget-manager/client";
+import { useCreditCardOptionsQuery } from "@budget-manager/client/react";
+import { useState } from "react";
 import { useI18n } from "@budget-manager/i18n/react";
 import { formatMinorUnits } from "@budget-manager/money";
 import { Feather } from "@expo/vector-icons";
@@ -12,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
+import { CreateCardPaymentSheet } from "@/modules/transaction/components/create-card-payment-sheet";
 import { useColors } from "@/theme/theme-provider";
 
 // `as const` keeps each value a literal key, so `t` can see that none of them takes a
@@ -36,14 +39,28 @@ function isKnownStatus(status: string): status is keyof typeof STATUS_KEYS {
 export function StatementsDueList({
   statements,
   today,
-  onOpenCards,
 }: {
   statements: StatementDue[];
   today: string;
-  onOpenCards: () => void;
 }) {
   const { t, formatDateString } = useI18n();
   const colors = useColors();
+  const { data: cards } = useCreditCardOptionsQuery();
+  const [paying, setPaying] = useState<StatementDue | "any" | null>(null);
+
+  function paymentDefaults(bill: StatementDue) {
+    const card = cards?.find((entry) => entry.id === bill.creditCardId);
+
+    return {
+      name: t("cardPayment.defaultName", { card: bill.creditCardName }),
+      amountCents: bill.remainingCents,
+      creditCardId: bill.creditCardId,
+      creditCardBillId: bill.id,
+      ...(card?.defaultBillingWalletId
+        ? { walletId: card.defaultBillingWalletId }
+        : {}),
+    };
+  }
   const overdueCount = statements.filter((bill) => bill.dueAt < today).length;
 
   return (
@@ -73,13 +90,12 @@ export function StatementsDueList({
               return (
                 <RecordRow
                   key={bill.id}
-                  // A statement has no detail view of its own, so the row goes
-                  // where it can be acted on: its card, whose statements sheet is
-                  // the one place a bill is settled.
+                  // Picking a statement is almost always about paying it, so the
+                  // row opens the payment already filled in for that bill.
                   label={t("dashboard.statements.open", {
                     name: bill.creditCardName,
                   })}
-                  onSelect={onOpenCards}
+                  onSelect={() => setPaying(bill)}
                   glyph={
                     <RecordGlyph color={ink}>
                       <Feather name="credit-card" size={20} color={ink} />
@@ -90,7 +106,7 @@ export function StatementsDueList({
                   // line that already carries a date and a status: it ran past the
                   // second line and truncated *inside* a figure, which is worse than
                   // not stating it — and what remains to pay is the number opposite,
-                  // with the full split a tap away on the card's statements sheet.
+                  // with the full split on the card's statements sheet.
                   meta={[
                     t("dashboard.statements.due", {
                       date: formatDateString(bill.dueAt, "monthDay"),
@@ -124,9 +140,20 @@ export function StatementsDueList({
             variant="outline"
             size="sm"
             label={t("dashboard.statements.action")}
-            onPress={onOpenCards}
+            onPress={() => setPaying("any")}
           />
         </>
+      )}
+
+      {paying && (
+        <CreateCardPaymentSheet
+          key={paying === "any" ? "any" : paying.id}
+          open
+          onOpenChange={(next) => {
+            if (!next) setPaying(null);
+          }}
+          defaults={paying === "any" ? undefined : paymentDefaults(paying)}
+        />
       )}
     </Card>
   );

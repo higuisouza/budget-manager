@@ -126,7 +126,15 @@ export function CardPaymentFormFields({
               placeholder={t("transaction.field.selectACard")}
               disabled={cardsPending || cardItems.length === 0}
               invalid={isFieldInvalid(field)}
-              onValueChange={field.handleChange}
+              onValueChange={(value) => {
+                field.handleChange(value);
+                const billingWalletId = cards?.find(
+                  (card) => card.id === value,
+                )?.defaultBillingWalletId;
+                if (billingWalletId && !form.getFieldValue("walletId")) {
+                  form.setFieldValue("walletId", billingWalletId);
+                }
+              }}
             />
           </Field>
         )}
@@ -166,9 +174,13 @@ export function CardPaymentFormFields({
               value={field.state.value ?? NO_BILL}
               disabled={!creditCardId || billsPending}
               invalid={isFieldInvalid(field)}
-              onValueChange={(value) =>
-                field.handleChange(value === NO_BILL || !value ? null : value)
-              }
+              onValueChange={(value) => {
+                field.handleChange(value === NO_BILL || !value ? null : value);
+                const bill = bills?.rows.find((row) => row.id === value);
+                if (bill && form.getFieldValue("amountCents") === 0) {
+                  form.setFieldValue("amountCents", bill.remainingCents);
+                }
+              }}
             />
           </Field>
         )}

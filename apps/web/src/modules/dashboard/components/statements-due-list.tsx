@@ -1,4 +1,3 @@
-import { Link, useNavigate } from "@tanstack/react-router";
 import {
   RecordFigure,
   RecordGlyph,
@@ -15,7 +14,10 @@ import {
   CardTitle,
 } from "@budget-manager/ui/components/card";
 import { useI18n } from "@budget-manager/i18n/react";
-import { buttonVariants } from "@budget-manager/ui/components/button";
+import { Button } from "@budget-manager/ui/components/button";
+import { useCreditCardOptionsQuery } from "@budget-manager/client/react";
+import { useState } from "react";
+import { CreateCardPaymentDialog } from "@/modules/transaction/components/create-card-payment-dialog";
 import { formatMinorUnits } from "@budget-manager/ui/lib/currency";
 import type { StatementDue } from "@budget-manager/client";
 
@@ -39,7 +41,22 @@ export function StatementsDueList({
   today: string;
 }) {
   const { t, formatDateString } = useI18n();
-  const navigate = useNavigate();
+  const { data: cards } = useCreditCardOptionsQuery();
+  const [paying, setPaying] = useState<StatementDue | "any" | null>(null);
+
+  function paymentDefaults(bill: StatementDue) {
+    const card = cards?.find((entry) => entry.id === bill.creditCardId);
+
+    return {
+      name: t("cardPayment.defaultName", { card: bill.creditCardName }),
+      amountCents: bill.remainingCents,
+      creditCardId: bill.creditCardId,
+      creditCardBillId: bill.id,
+      ...(card?.defaultBillingWalletId
+        ? { walletId: card.defaultBillingWalletId }
+        : {}),
+    };
+  }
   const overdueCount = statements.filter((bill) => bill.dueAt < today).length;
 
   return (
@@ -67,13 +84,12 @@ export function StatementsDueList({
               return (
                 <RecordRow
                   key={bill.id}
-                  // A statement has no detail view of its own, so the row goes
-                  // where it can be acted on: its card, whose Statements dialog
-                  // is the one place a bill is settled.
+                  // Picking a statement is almost always about paying it, so the
+                  // row opens the payment already filled in for that bill.
                   label={t("dashboard.statements.open", {
                     name: bill.creditCardName,
                   })}
-                  onSelect={() => void navigate({ to: "/credit-card" })}
+                  onSelect={() => setPaying(bill)}
                   glyph={
                     <RecordGlyph
                       color={overdue ? "var(--destructive)" : undefined}
@@ -124,13 +140,21 @@ export function StatementsDueList({
 
       {statements.length > 0 && (
         <CardContent className="pt-0">
-          <Link
-            to="/transaction"
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
+          <Button variant="outline" size="sm" onClick={() => setPaying("any")}>
             {t("dashboard.statements.action")}
-          </Link>
+          </Button>
         </CardContent>
+      )}
+
+      {paying && (
+        <CreateCardPaymentDialog
+          key={paying === "any" ? "any" : paying.id}
+          open
+          onOpenChange={(next) => {
+            if (!next) setPaying(null);
+          }}
+          defaults={paying === "any" ? undefined : paymentDefaults(paying)}
+        />
       )}
     </Card>
   );

@@ -71,6 +71,7 @@ function creditCardInvalidations() {
     // The ledger names the card a purchase sits on, and archiving one takes its rows
     // out of the totals — both are derived from the card row.
     trpc.transaction.getAll.queryFilter(),
+    trpc.transaction.getById.queryFilter(),
     trpc.transaction.summary.queryFilter(),
     trpc.dashboard.getSummary.queryFilter(),
   ];

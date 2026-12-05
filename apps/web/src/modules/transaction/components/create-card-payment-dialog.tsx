@@ -1,4 +1,7 @@
-import { TransactionStatus } from "@budget-manager/schemas";
+import {
+  type CardPaymentFormDto,
+  TransactionStatus,
+} from "@budget-manager/schemas";
 import { useTranslate } from "@budget-manager/i18n/react";
 import { Button } from "@budget-manager/ui/components/button";
 import {
@@ -19,9 +22,11 @@ import { CardPaymentFormFields } from "./card-payment-form-fields";
 export function CreateCardPaymentDialog({
   open,
   onOpenChange,
+  defaults,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  defaults?: Partial<CardPaymentFormDto>;
 }) {
   const t = useTranslate();
   const formId = useId();
@@ -38,6 +43,7 @@ export function CreateCardPaymentDialog({
       walletId: "",
       creditCardBillId: null,
       notes: null,
+      ...defaults,
     },
     onSubmit: async (values) => {
       await createMutation.mutateAsync(values);

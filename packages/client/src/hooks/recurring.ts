@@ -60,6 +60,7 @@ function recurringInvalidations() {
   return [
     trpc.recurring.getAll.queryFilter(),
     trpc.transaction.getAll.queryFilter(),
+    trpc.transaction.getById.queryFilter(),
     trpc.transaction.summary.queryFilter(),
     trpc.wallet.getAll.queryFilter(),
     trpc.creditCard.getAll.queryFilter(),

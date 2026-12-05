@@ -199,6 +199,10 @@ export const transaction = {
     "pt-BR": "Atualize os dados de “{name}”.",
   },
 
+  "cardPayment.defaultName": {
+    en: "{card} statement",
+    "pt-BR": "Fatura {card}",
+  },
   "cardPayment.create.trigger": { en: "Pay card", "pt-BR": "Pagar cartão" },
   "cardPayment.create.title": { en: "Pay Card", "pt-BR": "Pagar cartão" },
   "cardPayment.create.submit": {
