@@ -1,4 +1,5 @@
-import { useTranslate } from "@budget-manager/i18n/react";
+import { monthChange, type MonthPoint } from "@budget-manager/client";
+import { useI18n } from "@budget-manager/i18n/react";
 import { View } from "react-native";
 
 import { Amount } from "@/components/amount";
@@ -25,15 +26,31 @@ export function MonthSummary({
   incomeCents,
   expenseCents,
   netCents,
+  trend,
 }: {
   monthLabel: string;
   currencyCode: string;
   incomeCents: number;
   expenseCents: number;
   netCents: number;
+  trend: MonthPoint[];
 }) {
-  const t = useTranslate();
+  const { t, formatMonthString } = useI18n();
   const colors = useColors();
+
+  function changeFor(key: "incomeCents" | "expenseCents" | "netCents") {
+    const change = monthChange(trend, key);
+
+    return change
+      ? {
+          favourable: change.favourable,
+          label: t("dashboard.stat.change", {
+            change: change.label,
+            month: formatMonthString(change.previousMonth, "monthShort"),
+          }),
+        }
+      : null;
+  }
 
   return (
     <Card>
@@ -45,17 +62,20 @@ export function MonthSummary({
           swatch={colors.chartIncome}
           cents={incomeCents}
           currencyCode={currencyCode}
+          change={changeFor("incomeCents")}
         />
         <Row
           label={t("dashboard.stat.expenses")}
           swatch={colors.chartExpense}
           cents={expenseCents}
           currencyCode={currencyCode}
+          change={changeFor("expenseCents")}
         />
         <Row
           label={t("dashboard.stat.net")}
           cents={netCents}
           currencyCode={currencyCode}
+          change={changeFor("netCents")}
           ruled
         />
       </View>
@@ -68,12 +88,14 @@ function Row({
   swatch,
   cents,
   currencyCode,
+  change,
   ruled = false,
 }: {
   label: string;
   swatch?: string;
   cents: number;
   currencyCode: string;
+  change: { label: string; favourable: boolean } | null;
   ruled?: boolean;
 }) {
   const colors = useColors();
@@ -81,23 +103,31 @@ function Row({
   return (
     <View
       style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: SPACING.md,
         paddingTop: ruled ? SPACING.sm : 0,
         borderTopWidth: ruled ? BORDER_WIDTH : 0,
         borderColor: colors.border,
       }}
     >
-      {swatch ? <Swatch color={swatch} size={10} /> : null}
-      <Text variant="meta" tone="muted" style={{ flex: 1 }} numberOfLines={1}>
-        {label}
-      </Text>
-      {/* A figure step, not a title step. `cardTitle` is semibold, so these read
-          lighter than the 18px bold amounts on a ledger row — a month's totals
-          cannot be quieter than one transaction. `figureLine` is the step for a
-          figure closing a line, the same one the net row and the hero splits take. */}
-      <Amount cents={cents} currencyCode={currencyCode} variant="figureLine" />
+      <View style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}>
+        {swatch ? <Swatch color={swatch} size={10} /> : null}
+        <Text variant="meta" tone="muted" style={{ flex: 1 }} numberOfLines={1}>
+          {label}
+        </Text>
+        {/* A figure step, not a title step. `cardTitle` is semibold, so these read
+            lighter than the 18px bold amounts on a ledger row — a month's totals
+            cannot be quieter than one transaction. `figureLine` is the step for a
+            figure closing a line, the same one the net row and the hero splits take. */}
+        <Amount cents={cents} currencyCode={currencyCode} variant="figureLine" />
+      </View>
+      {change ? (
+        <Text
+          variant="meta"
+          tone={change.favourable ? "success" : "destructive"}
+          style={{ textAlign: "right" }}
+        >
+          {change.label}
+        </Text>
+      ) : null}
     </View>
   );
 }

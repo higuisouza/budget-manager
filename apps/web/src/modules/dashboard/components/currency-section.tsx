@@ -1,6 +1,6 @@
 import type { Translate } from "@budget-manager/i18n";
-import { useTranslate } from "@budget-manager/i18n/react";
-import type { CurrencySummary } from "@budget-manager/client";
+import { useI18n } from "@budget-manager/i18n/react";
+import { type CurrencySummary, monthChange } from "@budget-manager/client";
 import { CreateTransactionMenu } from "@/modules/transaction/components/create-transaction-menu";
 import { BalanceHero } from "./balance-hero";
 import { BudgetProgressCard } from "./budget-progress-card";
@@ -35,7 +35,21 @@ export function CurrencySection({
   summary: CurrencySummary;
   monthLabel: string;
 }) {
-  const t = useTranslate();
+  const { t, formatMonthString } = useI18n();
+
+  function changeFor(key: "incomeCents" | "expenseCents" | "netCents") {
+    const change = monthChange(summary.trend, key);
+
+    return change
+      ? {
+          favourable: change.favourable,
+          label: t("dashboard.stat.change", {
+            change: change.label,
+            month: formatMonthString(change.previousMonth, "monthShort"),
+          }),
+        }
+      : null;
+  }
   const hasCards = summary.cardCount > 0;
   const hasWallets = summary.wallets.length > 0;
   const hasBudgets = summary.budgets.length > 0;
@@ -91,6 +105,7 @@ export function CurrencySection({
           amountCents={summary.incomeCents}
           currencyCode={summary.currencyCode}
           hint={t("dashboard.stat.income.hint", { month: monthLabel })}
+          change={changeFor("incomeCents")}
         />
         <StatTile
           label={t("dashboard.stat.expenses")}
@@ -98,12 +113,14 @@ export function CurrencySection({
           amountCents={summary.expenseCents}
           currencyCode={summary.currencyCode}
           hint={t("dashboard.stat.expenses.hint", { month: monthLabel })}
+          change={changeFor("expenseCents")}
         />
         <StatTile
           label={t("dashboard.stat.net")}
           amountCents={summary.netCents}
           currencyCode={summary.currencyCode}
           hint={t("dashboard.stat.net.hint")}
+          change={changeFor("netCents")}
         />
       </div>
 

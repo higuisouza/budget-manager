@@ -107,3 +107,37 @@ export type StatementDue = {
 export function dashboardQueryInput(month?: string) {
   return month ? { month } : {};
 }
+
+export type MonthChange = {
+  previousMonth: string;
+  percent: number;
+  favourable: boolean;
+  label: string;
+};
+
+/**
+ * How the last month of a trend moved against the one before it, for one figure.
+ * Spending going up is the unfavourable direction; for income and net it is down.
+ * A previous month of zero has no percentage to speak of, so it yields nothing.
+ */
+export function monthChange(
+  trend: MonthPoint[],
+  key: "incomeCents" | "expenseCents" | "netCents",
+): MonthChange | null {
+  const current = trend.at(-1);
+  const previous = trend.at(-2);
+
+  if (!current || !previous || previous[key] === 0) return null;
+
+  const percent = Math.round(
+    ((current[key] - previous[key]) / Math.abs(previous[key])) * 100,
+  );
+  const sign = percent > 0 ? "+" : percent < 0 ? "−" : "";
+
+  return {
+    previousMonth: previous.month,
+    percent,
+    favourable: key === "expenseCents" ? percent <= 0 : percent >= 0,
+    label: `${sign}${Math.abs(percent)}%`,
+  };
+}

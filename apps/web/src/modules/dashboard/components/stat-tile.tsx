@@ -7,6 +7,7 @@ export function StatTile({
   amountCents,
   currencyCode,
   hint,
+  change,
   swatch,
   lead = false,
   children,
@@ -15,6 +16,7 @@ export function StatTile({
   amountCents: number;
   currencyCode: string;
   hint?: ReactNode;
+  change?: { label: string; favourable: boolean } | null;
   /** A series colour, when the figure also appears as a mark in a chart. */
   swatch?: string;
   /** The figure the section leads with, set larger than the rest. */
@@ -48,6 +50,16 @@ export function StatTile({
           {formatMinorUnits(amountCents, currencyCode)}
         </p>
         {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
+        {change ? (
+          <p
+            data-month-change
+            className={`text-xs font-medium ${
+              change.favourable ? "text-success" : "text-destructive"
+            }`}
+          >
+            {change.label}
+          </p>
+        ) : null}
       </CardContent>
       {children ? <CardContent>{children}</CardContent> : null}
     </Card>
