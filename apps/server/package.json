@@ -16,6 +16,7 @@
     "@budget-manager/env": "workspace:*",
     "@budget-manager/schemas": "workspace:*",
     "@hono/trpc-server": "^0.4.2",
+    "@opentelemetry/api": "^1.9.1",
     "@trpc/server": "catalog:",
     "better-auth": "catalog:",
     "dotenv": "catalog:",
