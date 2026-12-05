@@ -28,12 +28,13 @@ export const transactionRouter = router({
   getAll: subscribedProcedure
     .input(ListTransactionsInput)
     .query(async ({ input, ctx }) => {
-      const { limit, offset, ...filters } = input;
+      const { limit, offset, order, ...filters } = input;
 
       return await ctx.services.transaction.getAll({
         userId: ctx.session.user.id,
         limit,
         offset,
+        order,
         ...filters,
       });
     }),

@@ -19,6 +19,7 @@ import {
 import {
   and,
   asc,
+  desc,
   eq,
   gte,
   ilike,
@@ -232,12 +233,16 @@ export class TransactionRepository {
     userId,
     limit,
     offset,
+    order,
     ...filters
   }: TransactionFilters & {
     userId: string;
     limit: number;
     offset: number;
+    order: "asc" | "desc";
   }) {
+    const direction = order === "desc" ? desc : asc;
+
     const rows = await this.db
       .select(TRANSACTION_LIST_COLUMNS)
       .from(transactionOccurrences)
@@ -256,8 +261,8 @@ export class TransactionRepository {
       )
       .where(transactionFilter({ userId, ...filters }))
       .orderBy(
-        asc(transactionOccurrences.occurrenceDate),
-        asc(transactionOccurrences.id),
+        direction(transactionOccurrences.occurrenceDate),
+        direction(transactionOccurrences.id),
       )
       .limit(limit)
       .offset(offset);

@@ -965,6 +965,15 @@ Because validation is eager, error *display* is gated on the field being touched
 field touched, so a failed submit reveals everything. Submit buttons disable on
 `isSubmitting` only — never on `!canSubmit`, which hides *why* a form won't go through.
 
+**Search and shortcuts are global on the web.** `QuickActionsProvider` (`src/components/quick-actions/`)
+wraps `AuthLayout` and owns the keyboard: `⌘/Ctrl+K` or `/` opens a transaction search across **every
+date**, newest first (`useTransactionSearchQuery`, which is `transaction.getAll` with no range and
+`order: "desc"` — the only caller of that option); `n` opens the plain create dialog; `g` then
+`d/t/b/w/c/k` navigates; `?` lists them. `shortcutFor` is the pure, unit-tested mapping. Single keys are
+ignored while typing or while any dialog is open, so they can never fire inside a form; a result opens
+the same `TransactionDetailDialog` the ledger does. The sidebar and the phone top bar carry a Search
+button for anyone who does not use the keyboard.
+
 Import aliases: `@/*` → `apps/web/src/*`, `@budget-manager/ui/components/<name>` for primitives.
 
 ### Mobile
