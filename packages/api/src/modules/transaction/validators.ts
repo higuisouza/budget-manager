@@ -26,6 +26,10 @@ export const UpdateTransactionInput = TransactionFormSchema.extend({
 
 export const TransactionIdInput = TransactionSchema.pick({ id: true });
 
+export const TransactionIdsInput = z.object({
+  ids: z.array(z.uuid()).min(1).max(100),
+});
+
 export const ImportTransactionsInput = ImportTransactionsSchema;
 
 export const CreateTransferInput = TransferFormFieldsSchema.extend(

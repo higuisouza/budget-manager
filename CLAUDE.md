@@ -559,6 +559,13 @@ stay, since a run of receipts usually shares them). Every transaction form puts 
 remembered per device under `kivo-last-wallet` (localStorage on the web, AsyncStorage on the
 phone); a duplicate's own wallet still wins.
 
+**Past-due rows are settled in one go.** When the page in view holds rows still waiting and dated
+today or earlier, the ledger offers `Mark N past due as paid` above the rows (confirmed by an
+`AlertDialog` on the web, a `ConfirmSheet` on the phone). `pastDuePendingIds` (`packages/client`,
+unit tested) picks them — one leg per transfer, never a future row — and `transaction.markPaidMany`
+(max 100 ids, so one page) settles each through `markPaid`, skipping anything not waiting or not the
+caller's. Rows ahead of today are deliberately left out: a bill not yet due is not paid.
+
 **Duplicate opens the create dialog of the row's own shape, filled in from it** (web dialog,
 native sheet). `duplicateDraft` (`packages/client`, unit tested) is the one rule for what is
 copied: the movement (name, amount, notes, account, category, kind) and never when it happened —

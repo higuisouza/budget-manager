@@ -7,6 +7,7 @@ import {
   ImportTransactionsInput,
   ListTransactionsInput,
   TransactionIdInput,
+  TransactionIdsInput,
   TransactionSummaryInput,
   TransferGroupIdInput,
   UpdateCardPaymentInput,
@@ -172,6 +173,15 @@ export const transactionRouter = router({
     .mutation(async ({ input, ctx }) => {
       return await ctx.services.transaction.markPaid({
         id: input.id,
+        userId: ctx.session.user.id,
+      });
+    }),
+
+  markPaidMany: subscribedProcedure
+    .input(TransactionIdsInput)
+    .mutation(async ({ input, ctx }) => {
+      return await ctx.services.transaction.markPaidMany({
+        ids: input.ids,
         userId: ctx.session.user.id,
       });
     }),

@@ -25,6 +25,7 @@ import { QueuedRows } from "@/modules/offline/components/queued-rows";
 import { SyncSheet } from "@/modules/offline/components/sync-sheet";
 import { useQueuedRows } from "@/modules/offline/components/use-queued-rows";
 import { ExportTransactionsButton } from "@/modules/transaction/components/export-transactions-button";
+import { MarkPastDuePaidButton } from "@/modules/transaction/components/mark-past-due-paid-button";
 import { TransactionDetailSheet } from "@/modules/transaction/components/transaction-detail-sheet";
 import { TransactionFilters } from "@/modules/transaction/components/transaction-list/transaction-filters";
 import { TransactionRows } from "@/modules/transaction/components/transaction-list/transaction-rows";
@@ -96,6 +97,7 @@ export function ListTransactionsScreen() {
         />
       ) : (
         <>
+          <MarkPastDuePaidButton rows={data.rows} />
           <TransactionRows transactions={data.rows} onSelect={setSelected} />
 
           {summary.data ? (
