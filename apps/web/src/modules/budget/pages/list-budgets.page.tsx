@@ -145,6 +145,7 @@ export default function ListBudgetsPage() {
             )}
             totals={activeTotals ?? null}
             currencyCode={activeCurrency}
+            month={month}
             monthLabel={monthLabel}
           />
         )}

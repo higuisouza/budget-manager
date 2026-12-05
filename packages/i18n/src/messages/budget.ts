@@ -68,6 +68,10 @@ export const budget = {
   "budget.totals.budgeted": { en: "Budgeted", "pt-BR": "Orçado" },
   "budget.totals.spent": { en: "Spent", "pt-BR": "Gasto" },
   "budget.totals.left": { en: "Left to spend", "pt-BR": "Disponível" },
+  "budget.totals.perDay": {
+    en: "Per day · {days} days left",
+    "pt-BR": "Por dia · {days} dias restantes",
+  },
   "budget.totals.exceeded": {
     en: "{count} over budget",
     "pt-BR": "{count} acima do orçamento",

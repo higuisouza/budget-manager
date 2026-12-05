@@ -14,7 +14,11 @@ import {
 } from "@phosphor-icons/react";
 import { useState } from "react";
 import { useResetBudgetPeriodMutation } from "@budget-manager/client/react";
-import type { BudgetProgressRow, BudgetTotalsRow } from "@budget-manager/client";
+import {
+  dailyAllowance,
+  type BudgetProgressRow,
+  type BudgetTotalsRow,
+} from "@budget-manager/client";
 import { BudgetMeter } from "./budget-meter";
 import { EditBudgetPeriodDialog } from "./edit-budget-period-dialog";
 
@@ -102,14 +106,17 @@ export function BudgetMonthCard({
   budgets,
   totals,
   currencyCode,
+  month,
   monthLabel,
 }: {
   budgets: BudgetProgressRow[];
   totals: BudgetTotalsRow | null;
   currencyCode: string;
+  month: string;
   monthLabel: string;
 }) {
   const t = useTranslate();
+  const pace = totals ? dailyAllowance(totals.remainingCents, month) : null;
 
   return (
     <Card>
@@ -121,7 +128,7 @@ export function BudgetMonthCard({
       </CardHeader>
 
       {totals && (
-        <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        <CardContent className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <Figure
             label={t("budget.totals.budgeted")}
             amountCents={totals.limitCents}
@@ -138,6 +145,13 @@ export function BudgetMonthCard({
             currencyCode={currencyCode}
             negative
           />
+          {pace && (
+            <Figure
+              label={t("budget.totals.perDay", { days: pace.days })}
+              amountCents={pace.cents}
+              currencyCode={currencyCode}
+            />
+          )}
         </CardContent>
       )}
 
