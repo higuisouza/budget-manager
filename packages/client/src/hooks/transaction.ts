@@ -27,6 +27,24 @@ import {
 import { buildTransactionsCsv } from "../transaction-export";
 import { useApiMutation } from "../use-api-mutation";
 
+type WireTransactionRow = Omit<
+  TransactionRow,
+  "paidAt" | "createdAt" | "updatedAt"
+> & {
+  paidAt: string | Date | null;
+  createdAt: string | Date;
+  updatedAt: string | Date;
+};
+
+function toTransactionRow(row: WireTransactionRow): TransactionRow {
+  return {
+    ...row,
+    paidAt: row.paidAt ? new Date(row.paidAt) : null,
+    createdAt: new Date(row.createdAt),
+    updatedAt: new Date(row.updatedAt),
+  };
+}
+
 export function useTransactionsQuery(
   filters?: TransactionFiltersState,
   page = 1,
@@ -37,15 +55,20 @@ export function useTransactionsQuery(
     ...trpc.transaction.getAll.queryOptions(transactionsQueryInput(filters, page)),
     select: (data) => ({
       total: data.total,
-      rows: data.rows.map(
-        (row): TransactionRow => ({
-          ...row,
-          paidAt: row.paidAt ? new Date(row.paidAt) : null,
-          createdAt: new Date(row.createdAt),
-          updatedAt: new Date(row.updatedAt),
-        }),
-      ),
+      rows: data.rows.map(toTransactionRow),
     }),
+  });
+}
+
+/**
+ * One row in the ledger's own shape, for a screen that only holds a projection of it
+ * — the dashboard's awaiting-payment list — and still has to open the full record.
+ */
+export function useTransactionQuery(id: string | null) {
+  return useQuery({
+    ...api().transaction.getById.queryOptions({ id: id ?? "" }),
+    enabled: id !== null,
+    select: toTransactionRow,
   });
 }
 
@@ -71,16 +94,7 @@ export function useExportTransactionsMutation() {
           ),
         );
 
-        rows.push(
-          ...data.rows.map(
-            (row): TransactionRow => ({
-              ...row,
-              paidAt: row.paidAt ? new Date(row.paidAt) : null,
-              createdAt: new Date(row.createdAt),
-              updatedAt: new Date(row.updatedAt),
-            }),
-          ),
-        );
+        rows.push(...data.rows.map(toTransactionRow));
 
         if (data.rows.length === 0 || rows.length >= data.total) break;
       }
@@ -132,6 +146,7 @@ function transactionInvalidations() {
 
   return [
     trpc.transaction.getAll.queryFilter(),
+    trpc.transaction.getById.queryFilter(),
     // The figures under the list are derived, so they move with every row.
     trpc.transaction.summary.queryFilter(),
     trpc.transaction.getTransfer.queryFilter(),

@@ -370,6 +370,37 @@ export class TransactionRepository {
     return row ? toDomainRow(row) : null;
   }
 
+  async findListRowById({ id, userId }: { id: string; userId: string }) {
+    const rows = await this.db
+      .select(TRANSACTION_LIST_COLUMNS)
+      .from(transactionOccurrences)
+      .leftJoin(wallets, eq(wallets.id, transactionOccurrences.walletId))
+      .leftJoin(
+        creditCards,
+        eq(creditCards.id, transactionOccurrences.creditCardId),
+      )
+      .leftJoin(
+        categories,
+        eq(categories.id, transactionOccurrences.categoryId),
+      )
+      .leftJoin(
+        recurrenceRules,
+        eq(recurrenceRules.templateId, transactionOccurrences.templateId),
+      )
+      .where(
+        and(
+          eq(transactionOccurrences.id, id),
+          eq(transactionOccurrences.userId, userId),
+          inArray(transactionOccurrences.kind, LISTED_KINDS),
+        ),
+      )
+      .limit(1);
+
+    const row = rows[0];
+
+    return row ? toDomainListRow(row) : null;
+  }
+
   async findOwnerById({ id }: { id: string }) {
     const rows = await this.db
       .select({ userId: transactionOccurrences.userId })

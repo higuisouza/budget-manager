@@ -1,4 +1,7 @@
-import { useEnumLabels } from "@budget-manager/client/react";
+import {
+  useEnumLabels,
+  useTransactionQuery,
+} from "@budget-manager/client/react";
 import { useI18n } from "@budget-manager/i18n/react";
 import {
   Card,
@@ -9,7 +12,8 @@ import {
 } from "@budget-manager/ui/components/card";
 import { formatMinorUnits } from "@budget-manager/ui/lib/currency";
 import { ClockIcon } from "@phosphor-icons/react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { buttonVariants } from "@budget-manager/ui/components/button";
 import type { PendingItem } from "@budget-manager/client";
 
@@ -21,12 +25,14 @@ import {
   RecordTag,
 } from "@/components/record-row";
 import { categoryColorVarOrNeutral } from "@/modules/category/colors";
+import { TransactionDetailDialog } from "@/modules/transaction/components/transaction-detail-dialog";
 
 /**
- * A row here reads exactly as it does in the ledger, because it is the same
- * record — but `PendingItem` is a projection of one, not a `TransactionRow`, so
- * a row cannot open the transaction detail dialog without inventing fields the
- * payload does not carry. It sends the reader to the ledger instead.
+ * A row here is the same record the ledger lists, so it opens the same detail
+ * dialog — Mark as paid, edit and delete included. `PendingItem` is only a
+ * projection, so the full row is fetched by id when one is picked; sending the
+ * reader to the ledger instead landed them on the current month, which does not
+ * hold the overdue rows this list exists to surface.
  */
 export function PendingList({
   items,
@@ -37,7 +43,8 @@ export function PendingList({
 }) {
   const { t, formatDateString } = useI18n();
   const labels = useEnumLabels();
-  const navigate = useNavigate();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = useTransactionQuery(selectedId);
   const overdueCount = items.filter((item) => item.occurrenceDate < today)
     .length;
 
@@ -65,7 +72,7 @@ export function PendingList({
                 <RecordRow
                   key={item.id}
                   label={t("dashboard.pending.open", { name: item.name })}
-                  onSelect={() => void navigate({ to: "/transaction" })}
+                  onSelect={() => setSelectedId(item.id)}
                   glyph={
                     <RecordGlyph
                       color={
@@ -115,6 +122,14 @@ export function PendingList({
             {t("dashboard.pending.action")}
           </Link>
         </CardContent>
+      )}
+
+      {selected.data && selected.data.id === selectedId && (
+        <TransactionDetailDialog
+          key={selected.data.id}
+          transaction={selected.data}
+          onClose={() => setSelectedId(null)}
+        />
       )}
     </Card>
   );

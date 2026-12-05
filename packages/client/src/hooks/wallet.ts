@@ -54,6 +54,7 @@ function walletInvalidations() {
     trpc.wallet.options.queryFilter(),
     trpc.transaction.summary.queryFilter(),
     trpc.transaction.getAll.queryFilter(),
+    trpc.transaction.getById.queryFilter(),
     trpc.creditCard.getAll.queryFilter(),
     trpc.dashboard.getSummary.queryFilter(),
   ];
