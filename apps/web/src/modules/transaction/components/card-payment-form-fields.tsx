@@ -25,6 +25,7 @@ import { Textarea } from "@budget-manager/ui/components/textarea";
 import { useSelector } from "@tanstack/react-form";
 import { FieldRow } from "./field-row";
 import type { UseCardPaymentFormReturnType } from "@budget-manager/client/react";
+import { DateQuickPicks } from "@/components/date-quick-picks";
 
 const NO_BILL = "none";
 
@@ -238,6 +239,10 @@ export function CardPaymentFormFields({
                   onValueChange={field.handleChange}
                   aria-invalid={showErrors || undefined}
                   aria-describedby={showErrors ? errorId : undefined}
+                />
+                <DateQuickPicks
+                  value={field.state.value}
+                  onValueChange={field.handleChange}
                 />
                 <FieldError
                   id={errorId}

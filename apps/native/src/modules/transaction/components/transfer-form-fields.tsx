@@ -14,6 +14,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FieldGroup, FieldRow } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { DateQuickPicks } from "@/components/date-quick-picks";
 
 export function TransferFormFields({ form }: { form: UseTransferFormReturnType }) {
   const t = useTranslate();
@@ -79,6 +80,10 @@ export function TransferFormFields({ form }: { form: UseTransferFormReturnType }
                 label={t("common.date")}
                 value={field.state.value}
                 invalid={isFieldInvalid(field)}
+                onValueChange={field.handleChange}
+              />
+              <DateQuickPicks
+                value={field.state.value}
                 onValueChange={field.handleChange}
               />
             </Field>

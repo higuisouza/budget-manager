@@ -31,6 +31,7 @@ import { FieldRow } from "./field-row";
 import type { UseCardPurchaseFormReturnType } from "@budget-manager/client/react";
 import { CategoryType } from "@budget-manager/schemas";
 import { TRANSACTION_CATEGORY_NONE } from "@budget-manager/client";
+import { DateQuickPicks } from "@/components/date-quick-picks";
 
 function CardAmountField({ form }: { form: UseCardPurchaseFormReturnType }) {
   const t = useTranslate();
@@ -164,6 +165,10 @@ export function CardPurchaseFormFields({
                   onValueChange={field.handleChange}
                   aria-invalid={showErrors || undefined}
                   aria-describedby={showErrors ? errorId : undefined}
+                />
+                <DateQuickPicks
+                  value={field.state.value}
+                  onValueChange={field.handleChange}
                 />
                 <FieldError
                   id={errorId}

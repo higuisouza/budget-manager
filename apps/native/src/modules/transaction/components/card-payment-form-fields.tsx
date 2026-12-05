@@ -16,6 +16,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Field, FieldGroup, FieldRow } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { DateQuickPicks } from "@/components/date-quick-picks";
 
 const NO_BILL = "none";
 
@@ -109,6 +110,10 @@ export function CardPaymentFormFields({
                 label={t("common.date")}
                 value={field.state.value}
                 invalid={isFieldInvalid(field)}
+                onValueChange={field.handleChange}
+              />
+              <DateQuickPicks
+                value={field.state.value}
                 onValueChange={field.handleChange}
               />
             </Field>
