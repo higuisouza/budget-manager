@@ -915,7 +915,8 @@ rather than leaving the server to guess. `FILTER_NONE` (`packages/schemas/src/fi
 the shared sentinel for an empty column — `Uncategorized`, `No billing wallet` — which the
 repositories turn into `IS NULL`. Search terms go through `containsPattern`
 (`packages/api/src/search.ts`), which escapes `%` and `_` so a term containing them is matched
-literally; every new search filter must use it rather than interpolating a pattern.
+literally; every new search filter must use it rather than interpolating a pattern. The transaction search matches the notes as well as the description, so a
+note is enough to find a row.
 
 Forms use TanStack Form with the shared Zod schema as the **single** `onDynamic` validator under
 `revalidateLogic({ mode: "change", modeAfterSubmission: "change" })`; the same schema is the tRPC
