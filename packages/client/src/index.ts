@@ -25,4 +25,5 @@ export * from "./duplicate";
 export * from "./transaction-export";
 export * from "./transaction-import";
 export * from "./transaction-repeats";
+export * from "./transaction-search";
 export * from "./wallet";

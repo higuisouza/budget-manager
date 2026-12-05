@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { DetailRow, DetailSheet } from "@/components/detail-sheet";
 import { Button } from "@/components/ui/button";
+import { ViewTransactionsButton } from "@/components/view-transactions-button";
 
 import { ArchiveCategorySheet } from "./archive-category-sheet";
 import { EditCategorySheet } from "./edit-category-sheet";
@@ -42,6 +43,10 @@ export function CategoryDetailSheet({
         description={category.name}
         actions={
           <>
+            <ViewTransactionsButton
+              search={{ category: category.id }}
+              onNavigate={onClose}
+            />
             <Button
               variant="outline"
               label={t("common.edit")}

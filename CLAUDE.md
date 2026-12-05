@@ -559,6 +559,13 @@ stay, since a run of receipts usually shares them). Every transaction form puts 
 remembered per device under `kivo-last-wallet` (localStorage on the web, AsyncStorage on the
 phone); a duplicate's own wallet still wins.
 
+**Past-due rows are settled in one go.** When the page in view holds rows still waiting and dated
+today or earlier, the ledger offers `Mark N past due as paid` above the rows (confirmed by an
+`AlertDialog` on the web, a `ConfirmSheet` on the phone). `pastDuePendingIds` (`packages/client`,
+unit tested) picks them — one leg per transfer, never a future row — and `transaction.markPaidMany`
+(max 100 ids, so one page) settles each through `markPaid`, skipping anything not waiting or not the
+caller's. Rows ahead of today are deliberately left out: a bill not yet due is not paid.
+
 **Duplicate opens the create dialog of the row's own shape, filled in from it** (web dialog,
 native sheet). `duplicateDraft` (`packages/client`, unit tested) is the one rule for what is
 copied: the movement (name, amount, notes, account, category, kind) and never when it happened —
@@ -877,6 +884,18 @@ today (`todayAsDateString`), so anything just recorded lands inside the default 
 outside it — a series materialized months ahead, a seeded past row — needs the range **moved**
 rather than widened, which is what the stepper arrows are for and why the e2e suites reach for
 `pickDateRangePreset`, the `Previous period` / `Next period` labels, and `dayThisMonth`.
+
+**The ledger's filters and page live in the URL** (`/transaction?category=…&from=…&to=…&page=2`), so
+a filtered view survives a reload and can be linked to. `parseTransactionSearch` /
+`filtersFromSearch` / `searchFromFilters` (`packages/client/src/transaction-search.ts`, unit tested)
+are the one mapping, and only non-default values are written, so the bare URL is still this month.
+The page keeps its own copy of the state and mirrors it to the URL (filters `replace`, paging pushes),
+adopting the URL again only when it changes from outside — a link clicked while on the page. The
+loader reads `location.search` rather than declaring `loaderDeps`: deps would make every filter
+change a blocking route transition, and the chip would lag the click. Wallet, card and category
+detail views carry `View transactions` (`ViewTransactionsLink` on the web, `ViewTransactionsButton`
+on the phone, which passes a `link` param the screen adopts), and each dashboard spending row links
+to its category for that month.
 
 **Rows are listed oldest first**, and the day grouping in `transaction-rows.tsx` is a sequential
 sweep that never reorders, so the order is the repository's `orderBy` alone (`asc(occurrenceDate)`

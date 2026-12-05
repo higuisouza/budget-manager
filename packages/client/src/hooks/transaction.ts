@@ -249,6 +249,14 @@ export function useMarkTransactionPaidMutation() {
   });
 }
 
+export function useMarkTransactionsPaidMutation() {
+  return useApiMutation<{ count: number }, { ids: string[] }>({
+    mutationFn: api().transaction.markPaidMany.mutationOptions().mutationFn,
+    successMessage: t("transaction.bulkPaid.toast"),
+    invalidateQueries: transactionInvalidations(),
+  });
+}
+
 export function useDeleteTransactionMutation() {
   return useApiMutation<unknown, DeleteTransactionDto>({
     mutationFn: api().transaction.delete.mutationOptions().mutationFn,

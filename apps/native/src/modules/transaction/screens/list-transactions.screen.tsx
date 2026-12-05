@@ -1,6 +1,9 @@
 import {
   defaultTransactionFilters,
+  filtersFromSearch,
   isTransactionFiltered,
+  parseTransactionSearch,
+  type TransactionSearch,
   type TransactionFiltersState,
   type TransactionRow,
 } from "@budget-manager/client";
@@ -11,7 +14,8 @@ import {
   useTransactionSummaryQuery,
 } from "@budget-manager/client/react";
 import { useTranslate } from "@budget-manager/i18n/react";
-import { useState } from "react";
+import { useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 
 import { ListError, ListLoading } from "@/components/list-state";
 import { Empty } from "@/components/ui/empty";
@@ -21,6 +25,7 @@ import { QueuedRows } from "@/modules/offline/components/queued-rows";
 import { SyncSheet } from "@/modules/offline/components/sync-sheet";
 import { useQueuedRows } from "@/modules/offline/components/use-queued-rows";
 import { ExportTransactionsButton } from "@/modules/transaction/components/export-transactions-button";
+import { MarkPastDuePaidButton } from "@/modules/transaction/components/mark-past-due-paid-button";
 import { TransactionDetailSheet } from "@/modules/transaction/components/transaction-detail-sheet";
 import { TransactionFilters } from "@/modules/transaction/components/transaction-list/transaction-filters";
 import { TransactionRows } from "@/modules/transaction/components/transaction-list/transaction-rows";
@@ -34,6 +39,19 @@ export function ListTransactionsScreen() {
   const preferredCurrency: string = usePreferredCurrency();
   const { filters, page, setFilters, setPage } =
     usePagedFilters<TransactionFiltersState>(defaultTransactionFilters());
+  const params = useLocalSearchParams<Record<string, string>>();
+  const linkKey = params.link
+    ? JSON.stringify({ link: params.link, ...parseTransactionSearch(params) })
+    : null;
+
+  useEffect(() => {
+    if (!linkKey) return;
+
+    const { link: _link, ...search } = JSON.parse(linkKey) as TransactionSearch & {
+      link: string;
+    };
+    setFilters(filtersFromSearch(search));
+  }, [linkKey, setFilters]);
 
   const { data, isPending, isError, error, refetch, isRefetching, isFetching } =
     useTransactionsQuery(filters, page);
@@ -79,6 +97,7 @@ export function ListTransactionsScreen() {
         />
       ) : (
         <>
+          <MarkPastDuePaidButton rows={data.rows} />
           <TransactionRows transactions={data.rows} onSelect={setSelected} />
 
           {summary.data ? (

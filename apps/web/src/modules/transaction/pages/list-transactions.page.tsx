@@ -1,6 +1,5 @@
 import { useTranslate } from "@budget-manager/i18n/react";
 import { Pagination } from "@/components/pagination";
-import { usePagedFilters } from "@budget-manager/client/react";
 import { getErrorMessage } from "@budget-manager/client";
 import { Button } from "@budget-manager/ui/components/button";
 import {
@@ -13,6 +12,7 @@ import {
 import { Skeleton } from "@budget-manager/ui/components/skeleton";
 import { CreateTransactionMenu } from "../components/create-transaction-menu";
 import { ExportTransactionsButton } from "../components/export-transactions-button";
+import { MarkPastDuePaidButton } from "../components/mark-past-due-paid-button";
 import { TransactionPeriodFilter } from "../components/transaction-period-filter";
 import { TransactionFilters } from "../components/transaction-list/transaction-filters";
 import { TransactionRows } from "../components/transaction-list/transaction-rows";
@@ -21,21 +21,67 @@ import { useTransactionSummaryQuery } from "@budget-manager/client/react";
 import { useTransactionsQuery } from "@budget-manager/client/react";
 import { usePreferredCurrency } from "@budget-manager/client/react";
 import {
-  defaultTransactionFilters,
+  filtersFromSearch,
   isTransactionFiltered,
+  searchFromFilters,
   type TransactionFiltersState,
   type TransactionRow,
 } from "@budget-manager/client";
-import { useState } from "react";
+import { useCallback, useState } from "react";
+import { getRouteApi } from "@tanstack/react-router";
 import { PageHeader } from "@/components/page-header";
 import { TransactionDetailDialog } from "../components/transaction-detail-dialog";
+
+const route = getRouteApi("/_auth/transaction/");
 
 export default function ListTransactionsPage() {
   const t = useTranslate();
   const [selected, setSelected] = useState<TransactionRow | null>(null);
   const preferredCurrency: string = usePreferredCurrency();
-  const { filters, page, setFilters, setPage } =
-    usePagedFilters<TransactionFiltersState>(defaultTransactionFilters());
+  const search = route.useSearch();
+  const navigate = route.useNavigate();
+  const searchKey = JSON.stringify(search);
+  const [state, setState] = useState(() => ({
+    filters: filtersFromSearch(search),
+    page: search.page ?? 1,
+    searchKey,
+  }));
+
+  if (
+    searchKey !== state.searchKey &&
+    searchKey !== JSON.stringify(searchFromFilters(state.filters, state.page))
+  ) {
+    setState({
+      filters: filtersFromSearch(search),
+      page: search.page ?? 1,
+      searchKey,
+    });
+  }
+
+  const { filters, page } = state;
+
+  const commit = useCallback(
+    (next: TransactionFiltersState, nextPage: number, replace: boolean) => {
+      const nextSearch = searchFromFilters(next, nextPage);
+      setState({
+        filters: next,
+        page: nextPage,
+        searchKey: JSON.stringify(nextSearch),
+      });
+      void navigate({ search: nextSearch, replace });
+    },
+    [navigate],
+  );
+
+  const setFilters = useCallback(
+    (next: TransactionFiltersState) => commit(next, 1, true),
+    [commit],
+  );
+
+  const setPage = useCallback(
+    (next: number) => commit(filters, Math.max(1, next), false),
+    [commit, filters],
+  );
 
   const { data, isPending, isError, error, refetch, isRefetching, isFetching } =
     useTransactionsQuery(filters, page);
@@ -83,6 +129,7 @@ export default function ListTransactionsPage() {
         </Empty>
       ) : (
         <>
+          <MarkPastDuePaidButton rows={data.rows} />
           {data.rows.length === 0 ? (
             <Empty>
               <EmptyHeader>

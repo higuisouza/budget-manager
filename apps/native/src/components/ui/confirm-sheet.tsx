@@ -18,6 +18,7 @@ export function ConfirmSheet({
   pendingLabel,
   isPending,
   onConfirm,
+  confirmVariant = "destructive",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -27,6 +28,7 @@ export function ConfirmSheet({
   pendingLabel?: string;
   isPending?: boolean;
   onConfirm: () => void;
+  confirmVariant?: "destructive" | "default";
 }) {
   const t = useTranslate();
 
@@ -44,7 +46,7 @@ export function ConfirmSheet({
             style={{ flex: 1 }}
           />
           <Button
-            variant="destructive"
+            variant={confirmVariant}
             label={isPending ? (pendingLabel ?? t("common.deleting")) : confirmLabel}
             loading={isPending}
             onPress={onConfirm}

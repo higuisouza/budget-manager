@@ -117,6 +117,38 @@ describe("transaction", () => {
     ).toBe("CONFLICT");
   });
 
+  test("markPaidMany settles waiting rows and skips the rest", async () => {
+    const client = (await signUpClient()).client;
+    const local = await seedBasics(client);
+    const waiting = { amountCents: 10_000, status: TransactionStatus.WAITING_PAYMENT };
+
+    const a = await client.transaction.create.mutate(
+      transaction(local.checking.id, waiting),
+    );
+    const b = await client.transaction.create.mutate(
+      transaction(local.checking.id, waiting),
+    );
+    const cancelled = await client.transaction.create.mutate(
+      transaction(local.checking.id, { status: TransactionStatus.CANCELLED }),
+    );
+    const foreign = await api.transaction.create.mutate(
+      transaction(seed.checking.id, waiting),
+    );
+
+    const result = await client.transaction.markPaidMany.mutate({
+      ids: [a.id, b.id, cancelled.id, foreign.id],
+    });
+
+    expect(result.count).toBe(2);
+    expect(await balanceOf(client, local.checking.id)).toEqual({
+      settled: 80_000,
+      projected: 80_000,
+    });
+    expect((await api.transaction.getById.query({ id: foreign.id })).status).toBe(
+      TransactionStatus.WAITING_PAYMENT,
+    );
+  });
+
   test("update clears paidAt when leaving the paid status", async () => {
     const created = await api.transaction.create.mutate(
       transaction(seed.checking.id, { status: TransactionStatus.PAID }),

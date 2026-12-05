@@ -1,6 +1,10 @@
 import type { Translate } from "@budget-manager/i18n";
 import { useI18n } from "@budget-manager/i18n/react";
-import { type CurrencySummary, monthChange } from "@budget-manager/client";
+import {
+  currentMonth,
+  type CurrencySummary,
+  monthChange,
+} from "@budget-manager/client";
 import { CreateTransactionMenu } from "@/modules/transaction/components/create-transaction-menu";
 import { BalanceHero } from "./balance-hero";
 import { BudgetProgressCard } from "./budget-progress-card";
@@ -136,6 +140,7 @@ export function CurrencySection({
             categories={summary.topCategories}
             currencyCode={summary.currencyCode}
             monthLabel={monthLabel}
+            month={summary.trend.at(-1)?.month ?? currentMonth()}
             expenseCents={summary.expenseCents}
           />
         </div>

@@ -1,5 +1,6 @@
 import { DetailRow, DetailSheet } from "@/components/detail-sheet";
-import type { WalletRow } from "@budget-manager/client";
+import { type WalletRow, walletAccountValue } from "@budget-manager/client";
+import { ViewTransactionsLink } from "@/components/view-transactions-link";
 import { useEnumLabels } from "@budget-manager/client/react";
 import { useI18n } from "@budget-manager/i18n/react";
 import { Button } from "@budget-manager/ui/components/button";
@@ -38,6 +39,9 @@ export function WalletDetailDialog({
         negative={wallet.balanceCents < 0}
         actions={
           <>
+            <ViewTransactionsLink
+              search={{ account: walletAccountValue(wallet.id) }}
+            />
             <Button variant="outline" onClick={() => setDialog("edit")}>
               {t("common.edit")}
             </Button>
