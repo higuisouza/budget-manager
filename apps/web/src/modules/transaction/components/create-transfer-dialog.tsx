@@ -1,4 +1,4 @@
-import { TransactionStatus } from "@budget-manager/schemas";
+import { type TransferFormDto, TransactionStatus } from "@budget-manager/schemas";
 import { useTranslate } from "@budget-manager/i18n/react";
 import { Button } from "@budget-manager/ui/components/button";
 import {
@@ -19,9 +19,11 @@ import { TransferFormFields } from "./transfer-form-fields";
 export function CreateTransferDialog({
   open,
   onOpenChange,
+  defaults,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  defaults?: Partial<TransferFormDto>;
 }) {
   const t = useTranslate();
   const formId = useId();
@@ -37,6 +39,7 @@ export function CreateTransferDialog({
       fromWalletId: "",
       toWalletId: "",
       notes: null,
+      ...defaults,
     },
     onSubmit: async (values) => {
       await createMutation.mutateAsync(values);

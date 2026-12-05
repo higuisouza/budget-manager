@@ -1,4 +1,5 @@
 import {
+  canDuplicate,
   transactionRepeatsLabel,
   type TransactionRow,
 } from "@budget-manager/client";
@@ -26,6 +27,7 @@ import { CategoryLabel } from "@/modules/category/components/category-label";
 import { DeleteRecurringSheet } from "@/modules/recurring/components/delete-recurring-sheet";
 import { EditRecurringSheet } from "@/modules/recurring/components/edit-recurring-sheet";
 import { DeleteTransactionSheet } from "@/modules/transaction/components/delete-transaction-sheet";
+import { DuplicateTransactionSheet } from "@/modules/transaction/components/duplicate-transaction-sheet";
 import { EditCardPaymentSheet } from "@/modules/transaction/components/edit-card-payment-sheet";
 import { EditCardPurchaseSheet } from "@/modules/transaction/components/edit-card-purchase-sheet";
 import { EditTransactionSheet } from "@/modules/transaction/components/edit-transaction-sheet";
@@ -33,7 +35,13 @@ import { EditTransferSheet } from "@/modules/transaction/components/edit-transfe
 import { useColors } from "@/theme/theme-provider";
 import { BORDER_WIDTH, SPACING } from "@/theme/tokens";
 
-type NestedSheet = "edit" | "delete" | "series" | "deleteSeries" | null;
+type NestedSheet =
+  | "edit"
+  | "duplicate"
+  | "delete"
+  | "series"
+  | "deleteSeries"
+  | null;
 
 /**
  * The row is the way in to a transaction, and this is what it opens: the record in
@@ -116,6 +124,13 @@ export function TransactionDetailSheet({
               label={editLabel}
               onPress={() => setSheet("edit")}
             />
+            {canDuplicate(transaction) && (
+              <Button
+                variant="outline"
+                label={t("transaction.action.duplicate")}
+                onPress={() => setSheet("duplicate")}
+              />
+            )}
 
             {templateId && (
               <>
@@ -238,6 +253,13 @@ export function TransactionDetailSheet({
             onOpenChange={closeNested}
           />
         ))}
+
+      {sheet === "duplicate" && (
+        <DuplicateTransactionSheet
+          transaction={transaction}
+          onOpenChange={closeNested}
+        />
+      )}
 
       {sheet === "series" && series && (
         <EditRecurringSheet

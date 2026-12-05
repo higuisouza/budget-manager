@@ -1,4 +1,4 @@
-import { TransactionStatus } from "@budget-manager/schemas";
+import { type CardPurchaseFormDto, TransactionStatus } from "@budget-manager/schemas";
 import { useTranslate } from "@budget-manager/i18n/react";
 import { Button } from "@budget-manager/ui/components/button";
 import {
@@ -19,9 +19,11 @@ import { CardPurchaseFormFields } from "./card-purchase-form-fields";
 export function CreateCardPurchaseDialog({
   open,
   onOpenChange,
+  defaults,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  defaults?: Partial<CardPurchaseFormDto>;
 }) {
   const t = useTranslate();
   const formId = useId();
@@ -37,6 +39,7 @@ export function CreateCardPurchaseDialog({
       creditCardId: "",
       categoryId: null,
       notes: null,
+      ...defaults,
     },
     onSubmit: async (values) => {
       await createMutation.mutateAsync(values);
