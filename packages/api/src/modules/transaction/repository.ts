@@ -26,6 +26,7 @@ import {
   isNotNull,
   isNull,
   lte,
+  or,
   sql,
 } from "drizzle-orm";
 import { containsPattern } from "../../search";
@@ -180,9 +181,13 @@ function transactionFilter({
   ];
 
   if (search) {
-    conditions.push(
-      ilike(transactionOccurrences.name, containsPattern(search)),
+    const pattern = containsPattern(search);
+    const matches = or(
+      ilike(transactionOccurrences.name, pattern),
+      ilike(transactionOccurrences.notes, pattern),
     );
+
+    if (matches) conditions.push(matches);
   }
 
   if (status) {

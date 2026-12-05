@@ -260,6 +260,27 @@ describe("transaction filters", () => {
     ]);
   });
 
+  test("searches the notes as well, so a note is enough to find a row", async () => {
+    const { client, checking } = await freshUser();
+
+    await Promise.all([
+      client.transaction.create.mutate(
+        transaction(checking.id, { name: "Dinner", notes: "Anniversary at Zuni" }),
+      ),
+      client.transaction.create.mutate(
+        transaction(checking.id, { name: "Lunch", notes: null }),
+      ),
+    ]);
+
+    expect(names(await listTransactions(client, { search: "zuni" }))).toEqual([
+      "Dinner",
+    ]);
+    expect(
+      (await client.transaction.summary.query({ search: "zuni" })).currencies[0]
+        ?.expenseCents,
+    ).toBe(25_000);
+  });
+
   test("filters by the account that owns the row, wallet or card", async () => {
     const { client, checking, savings } = await freshUser();
 
