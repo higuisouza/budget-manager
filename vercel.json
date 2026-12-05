@@ -17,7 +17,7 @@
     "server": {
       "root": "apps/server",
       "framework": "hono",
-      "entrypoint": "src/index.ts",
+      "entrypoint": "entry.mjs",
       "installCommand": "cd ../.. && bun install",
       "routes": [
         {
