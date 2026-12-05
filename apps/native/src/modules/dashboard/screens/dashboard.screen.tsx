@@ -142,7 +142,6 @@ export function DashboardScreen() {
                   (bill) => bill.currencyCode === activeCurrency,
                 )}
                 today={data.today}
-                onOpenCards={() => router.push("/credit-card")}
               />
               <PendingList
                 items={data.pending.filter(
