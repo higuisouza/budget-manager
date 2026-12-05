@@ -85,9 +85,9 @@ app.on(["GET", "HEAD"], "/.well-known/*", (c) => auth.handler(c.req.raw));
 app.all("/mcp", (c) => handleMcpRequest(c.req.raw));
 app.all("/api/mcp", (c) => handleMcpRequest(c.req.raw));
 
-app.use(
-  "/trpc/*",
+const trpcHandler = (endpoint: string) =>
   trpcServer({
+    endpoint,
     router: appRouter,
     createContext: (_opts, context) => {
       return createContext({ context });
@@ -101,8 +101,10 @@ app.use(
         });
       }
     },
-  }),
-);
+  });
+
+app.use("/trpc/*", trpcHandler("/trpc"));
+app.use("/api/trpc/*", trpcHandler("/api/trpc"));
 
 app.get("/", (c) => {
   return c.text("OK");
