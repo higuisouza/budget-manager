@@ -287,7 +287,7 @@ mutation must go through it rather than reading `error` inline. The colour schem
 setting that is **not** server state — it stays in next-themes' `kivo-theme` localStorage, so
 the mode in state is the mode on screen and the logo artwork ternary has nothing to guess.
 
-Workspace packages export raw TypeScript from `src/` (no build step) — only `apps/server` bundles, via tsdown with `noExternal: [/@budget-manager\/.*/]`. Shared dependency versions live in the root `package.json` `workspaces.catalog`; declare them as `"catalog:"` in each package.
+Workspace packages export raw TypeScript from `src/` (no build step) — only `apps/server` bundles, via tsdown with `deps.alwaysBundle: [/.*/]`, so `dist/index.mjs` imports nothing but `node:` builtins. Shared dependency versions live in the root `package.json` `workspaces.catalog`; declare them as `"catalog:"` in each package.
 
 ### Backend layering (packages/api)
 
@@ -1868,6 +1868,14 @@ before the month in one and after it in the other.
 
 ## Deployment
 
-Vercel Services (`vercel.json`): `web` (Vite SPA, built with `VITE_SERVER_URL=/api`) and `server` (Hono). `/api/*` rewrites to the server service and the path prefix is stripped — **except** `/api/auth/*`, which is preserved so better-auth's route matching and generated callback URLs use one public base. `packages/env/src/server.ts` derives `BETTER_AUTH_URL`/`CORS_ORIGIN` from Vercel env vars when unset; both `trpc.ts` and `auth-client.ts` resolve the relative `/api` back to an absolute origin at runtime.
+Vercel Services (`vercel.json`): `web` (Vite SPA, built with `VITE_SERVER_URL=/api`) and `server` (Hono).
+
+**The server function is served from the tsdown bundle, never from `src/`.** Vercel's Bun builder
+bundles its entrypoint with every package left external, and the function it ships has none of
+bun's isolated-install `node_modules` to resolve them through, so pointing it at `src/index.ts`
+kills the process on its first import and every request is a `FUNCTION_INVOCATION_FAILED`
+(`ResolveMessage {}` in the logs). The entrypoint is `apps/server/entry.mjs`, a one-line re-export
+of `dist/index.mjs`: Vercel checks that the entrypoint exists *before* running the build, so it
+cannot name `dist/` directly. A dependency tsdown cannot inline breaks the deploy the same way. `/api/*` rewrites to the server service and the path prefix is stripped — **except** `/api/auth/*`, which is preserved so better-auth's route matching and generated callback URLs use one public base. `packages/env/src/server.ts` derives `BETTER_AUTH_URL`/`CORS_ORIGIN` from Vercel env vars when unset; both `trpc.ts` and `auth-client.ts` resolve the relative `/api` back to an absolute origin at runtime.
 
 Env vars are not uploaded with a deploy: `bun run deploy:setup` (vercel link), then `bun run env:preview` / `bun run env:production` before the first deploy. `bun run deploy` (preview), `bun run deploy:prod`, `bun run deploy:check` (dry run).
