@@ -1870,4 +1870,16 @@ before the month in one and after it in the other.
 
 Vercel Services (`vercel.json`): `web` (Vite SPA, built with `VITE_SERVER_URL=/api`) and `server` (Hono). `/api/*` rewrites to the server service and the path prefix is stripped — **except** `/api/auth/*`, which is preserved so better-auth's route matching and generated callback URLs use one public base. `packages/env/src/server.ts` derives `BETTER_AUTH_URL`/`CORS_ORIGIN` from Vercel env vars when unset; both `trpc.ts` and `auth-client.ts` resolve the relative `/api` back to an absolute origin at runtime.
 
+**Production deploys migrate the database before they build.** The `web` service's `buildCommand`
+runs `db:migrate:deploy` (`packages/db/scripts/migrate-deploy.ts`) first, which applies pending
+migrations with drizzle-orm's migrator against the deploy's own `DATABASE_URL` and only when
+`VERCEL_ENV=production`; preview builds log a skip and touch nothing. It runs under
+`bun --no-env-file` and never reads `drizzle.config.ts`, so a stray `.env` cannot point it at another
+database, and any failure (no URL, unreachable host, a bad migration) exits non-zero, which fails the
+build so the deployment is never promoted. Two consequences: migrations must stay
+backwards-compatible with the code still serving traffic until the new deployment goes live, and
+promoting a *preview* deployment to production does not rebuild, so it does not migrate. The
+migrator decides what is pending by `created_at` against each journal entry's `when`, so a migration
+applied by hand must insert its `drizzle.__drizzle_migrations` row with exactly that value.
+
 Env vars are not uploaded with a deploy: `bun run deploy:setup` (vercel link), then `bun run env:preview` / `bun run env:production` before the first deploy. `bun run deploy` (preview), `bun run deploy:prod`, `bun run deploy:check` (dry run).
