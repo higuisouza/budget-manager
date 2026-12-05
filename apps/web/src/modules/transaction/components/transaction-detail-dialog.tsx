@@ -5,6 +5,7 @@ import {
   useSetRecurringActiveMutation,
 } from "@budget-manager/client/react";
 import {
+  canDuplicate,
   transactionRepeatsLabel,
   type TransactionRow,
 } from "@budget-manager/client";
@@ -31,12 +32,19 @@ import { CategoryLabel } from "@/modules/category/components/category-dot";
 import { DeleteRecurringDialog } from "@/modules/recurring/components/delete-recurring-dialog";
 import { EditRecurringDialog } from "@/modules/recurring/components/edit-recurring-dialog";
 import { DeleteTransactionDialog } from "./delete-transaction-dialog";
+import { DuplicateTransactionDialog } from "./duplicate-transaction-dialog";
 import { EditCardPaymentDialog } from "./edit-card-payment-dialog";
 import { EditCardPurchaseDialog } from "./edit-card-purchase-dialog";
 import { EditTransactionDialog } from "./edit-transaction-dialog";
 import { EditTransferDialog } from "./edit-transfer-dialog";
 
-type NestedDialog = "edit" | "delete" | "series" | "deleteSeries" | null;
+type NestedDialog =
+  | "edit"
+  | "duplicate"
+  | "delete"
+  | "series"
+  | "deleteSeries"
+  | null;
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -183,6 +191,15 @@ export function TransactionDetailDialog({
             >
               {editLabel}
             </Button>
+            {canDuplicate(transaction) && (
+              <Button
+                variant="outline"
+                size="default"
+                onClick={() => openNested("duplicate")}
+              >
+                {t("transaction.action.duplicate")}
+              </Button>
+            )}
 
             {templateId && (
               <>
@@ -278,6 +295,13 @@ export function TransactionDetailDialog({
             onOpenChange={closeNested}
           />
         ))}
+
+      {dialog === "duplicate" && (
+        <DuplicateTransactionDialog
+          transaction={transaction}
+          onOpenChange={closeNested}
+        />
+      )}
 
       {dialog === "series" && series && (
         <EditRecurringDialog

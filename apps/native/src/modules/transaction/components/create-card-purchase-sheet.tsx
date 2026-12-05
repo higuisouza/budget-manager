@@ -4,7 +4,7 @@ import {
   useCreateCardPurchaseMutation,
 } from "@budget-manager/client/react";
 import { useTranslate } from "@budget-manager/i18n/react";
-import { TransactionStatus } from "@budget-manager/schemas";
+import { type CardPurchaseFormDto, TransactionStatus } from "@budget-manager/schemas";
 import { useSelector } from "@tanstack/react-form";
 
 import { FormSheet } from "@/components/ui/form-sheet";
@@ -16,9 +16,11 @@ import {
 export function CreateCardPurchaseSheet({
   open,
   onOpenChange,
+  defaults,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  defaults?: Partial<CardPurchaseFormDto>;
 }) {
   const t = useTranslate();
   const createMutation = useCreateCardPurchaseMutation();
@@ -32,6 +34,7 @@ export function CreateCardPurchaseSheet({
       creditCardId: "",
       categoryId: null,
       notes: null,
+      ...defaults,
     },
     onSubmit: async (values) => {
       await createMutation.mutateAsync(values);
