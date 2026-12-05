@@ -123,6 +123,7 @@ export function ListBudgetsScreen() {
             budgets={progress.filter((row) => row.currencyCode === activeCurrency)}
             totals={activeTotals ?? null}
             currencyCode={activeCurrency}
+            month={month}
             monthLabel={monthLabel}
           />
         )}

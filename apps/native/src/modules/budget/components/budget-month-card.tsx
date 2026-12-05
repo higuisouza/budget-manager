@@ -1,4 +1,8 @@
-import { type BudgetProgressRow, type BudgetTotalsRow } from "@budget-manager/client";
+import {
+  dailyAllowance,
+  type BudgetProgressRow,
+  type BudgetTotalsRow,
+} from "@budget-manager/client";
 import { useResetBudgetPeriodMutation } from "@budget-manager/client/react";
 import { useI18n, useTranslate } from "@budget-manager/i18n/react";
 import { Feather } from "@expo/vector-icons";
@@ -23,14 +27,17 @@ export function BudgetMonthCard({
   budgets,
   totals,
   currencyCode,
+  month,
   monthLabel,
 }: {
   budgets: BudgetProgressRow[];
   totals: BudgetTotalsRow | null;
   currencyCode: string;
+  month: string;
   monthLabel: string;
 }) {
   const t = useTranslate();
+  const pace = totals ? dailyAllowance(totals.remainingCents, month) : null;
 
   return (
     <Card>
@@ -61,6 +68,13 @@ export function BudgetMonthCard({
             currencyCode={currencyCode}
             ruled
           />
+          {pace && (
+            <Figure
+              label={t("budget.totals.perDay", { days: pace.days })}
+              cents={pace.cents}
+              currencyCode={currencyCode}
+            />
+          )}
         </View>
       )}
 
