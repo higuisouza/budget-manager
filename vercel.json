@@ -6,7 +6,7 @@
       "root": "apps/web",
       "framework": "vite",
       "installCommand": "cd ../.. && bun install",
-      "buildCommand": "VITE_SERVER_URL=/api bun run build",
+      "buildCommand": "bun run --cwd ../../packages/db db:migrate:deploy && VITE_SERVER_URL=/api bun run build",
       "rewrites": [
         {
           "source": "/(.*)",
