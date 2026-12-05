@@ -15,6 +15,7 @@ type ApiMutationProps<TData, TVariables> = MutationOptions<
   successMessage?: string;
   errorMessage?: string;
   suppressErrorToast?: boolean;
+  queueable?: boolean;
   invalidateQueries?: QueryFilters | QueryFilters[];
 };
 
@@ -27,6 +28,7 @@ export function useApiMutation<TData, TVariables>({
   successMessage,
   errorMessage,
   suppressErrorToast,
+  queueable,
   invalidateQueries,
   ...options
 }: ApiMutationProps<TData, TVariables>) {
@@ -34,7 +36,7 @@ export function useApiMutation<TData, TVariables>({
 
   return useMutation({
     ...options,
-    meta: { errorMessage, suppressErrorToast },
+    meta: { errorMessage, suppressErrorToast, queueable },
     onSuccess: (data, variables, onMutateResult, context) => {
       if (successMessage) {
         toast().success(successMessage);

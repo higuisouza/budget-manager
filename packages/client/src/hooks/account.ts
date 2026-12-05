@@ -1,7 +1,7 @@
 import { t } from "@budget-manager/i18n";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-import { api, authActions } from "../runtime";
+import { api, authActions, outbox } from "../runtime";
 import { useApiMutation } from "../use-api-mutation";
 
 export function useResetAccountMutation() {
@@ -18,6 +18,7 @@ export function useResetAccountMutation() {
     onSuccess: () => {
       auth.onSessionChanged?.();
       queryClient.clear();
+      void outbox()?.clear();
     },
   });
 }

@@ -370,6 +370,16 @@ export class TransactionRepository {
     return row ? toDomainRow(row) : null;
   }
 
+  async findOwnerById({ id }: { id: string }) {
+    const rows = await this.db
+      .select({ userId: transactionOccurrences.userId })
+      .from(transactionOccurrences)
+      .where(eq(transactionOccurrences.id, id))
+      .limit(1);
+
+    return rows[0]?.userId ?? null;
+  }
+
   async findTransferLegs({
     transferGroupId,
     userId,
@@ -413,10 +423,12 @@ export class TransactionRepository {
   }
 
   async create({
+    id,
     userId,
     transaction,
     paidAt,
   }: {
+    id?: string;
     userId: string;
     transaction: TransactionFormDto;
     paidAt: Date | null;
@@ -424,6 +436,7 @@ export class TransactionRepository {
     const rows = await this.db
       .insert(transactionOccurrences)
       .values({
+        id,
         kind: transaction.kind,
         status: transaction.status,
         name: transaction.name,
@@ -435,6 +448,7 @@ export class TransactionRepository {
         paidAt,
         userId,
       })
+      .onConflictDoNothing({ target: transactionOccurrences.id })
       .returning(TRANSACTION_PUBLIC_COLUMNS);
 
     const row = rows[0];
@@ -469,11 +483,13 @@ export class TransactionRepository {
   }
 
   async createCardPurchase({
+    id,
     userId,
     purchase,
     creditCardBillId,
     paidAt,
   }: {
+    id?: string;
     userId: string;
     purchase: CardPurchaseFormDto;
     creditCardBillId: string | null;
@@ -482,6 +498,7 @@ export class TransactionRepository {
     const rows = await this.db
       .insert(transactionOccurrences)
       .values({
+        id,
         kind: TransactionKind.CREDIT_CARD_PURCHASE,
         status: purchase.status,
         name: purchase.name,
@@ -496,6 +513,7 @@ export class TransactionRepository {
         paidAt,
         userId,
       })
+      .onConflictDoNothing({ target: transactionOccurrences.id })
       .returning(TRANSACTION_PUBLIC_COLUMNS);
 
     const row = rows[0];
@@ -641,23 +659,45 @@ export class TransactionRepository {
       userId,
     };
 
-    const rows = await this.db
-      .insert(transactionOccurrences)
-      .values([
-        {
-          ...shared,
-          kind: TransactionKind.TRANSFER_OUT,
-          walletId: transfer.fromWalletId,
-        },
-        {
-          ...shared,
-          kind: TransactionKind.TRANSFER_IN,
-          walletId: transfer.toWalletId,
-        },
-      ])
-      .returning(TRANSACTION_PUBLIC_COLUMNS);
+    return await this.db.transaction(async (tx) => {
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtext(${transferGroupId}))`,
+      );
 
-    return rows.map(toDomainRow);
+      const existing = await tx
+        .select({
+          ...TRANSACTION_PUBLIC_COLUMNS,
+          userId: transactionOccurrences.userId,
+        })
+        .from(transactionOccurrences)
+        .where(eq(transactionOccurrences.transferGroupId, transferGroupId));
+
+      if (existing.length > 0) {
+        return {
+          replayed: true,
+          ownedByUser: existing.every((leg) => leg.userId === userId),
+          legs: existing.map(({ userId: _owner, ...leg }) => toDomainRow(leg)),
+        };
+      }
+
+      const rows = await tx
+        .insert(transactionOccurrences)
+        .values([
+          {
+            ...shared,
+            kind: TransactionKind.TRANSFER_OUT,
+            walletId: transfer.fromWalletId,
+          },
+          {
+            ...shared,
+            kind: TransactionKind.TRANSFER_IN,
+            walletId: transfer.toWalletId,
+          },
+        ])
+        .returning(TRANSACTION_PUBLIC_COLUMNS);
+
+      return { replayed: false, ownedByUser: true, legs: rows.map(toDomainRow) };
+    });
   }
 
   async updateTransfer({

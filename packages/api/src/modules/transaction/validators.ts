@@ -10,14 +10,15 @@ import {
   TransactionSchema,
   TransactionStatus,
   TransferFormFieldsSchema,
-  TransferFormSchema,
   TransferGroupIdSchema,
   hasDistinctWallets,
 } from "@budget-manager/schemas";
 import { z } from "zod";
 import { SearchTermInput } from "../../search";
 
-export const CreateTransactionInput = TransactionFormSchema;
+const ClientIdFields = { id: z.uuid().optional() };
+
+export const CreateTransactionInput = TransactionFormSchema.extend(ClientIdFields);
 
 export const UpdateTransactionInput = TransactionFormSchema.extend({
   id: z.uuid(),
@@ -27,7 +28,9 @@ export const TransactionIdInput = TransactionSchema.pick({ id: true });
 
 export const ImportTransactionsInput = ImportTransactionsSchema;
 
-export const CreateTransferInput = TransferFormSchema;
+export const CreateTransferInput = TransferFormFieldsSchema.extend(
+  ClientIdFields,
+).refine(hasDistinctWallets, DISTINCT_WALLETS_ERROR);
 
 export const UpdateTransferInput = TransferFormFieldsSchema.extend({
   transferGroupId: z.uuid(),
@@ -35,7 +38,7 @@ export const UpdateTransferInput = TransferFormFieldsSchema.extend({
 
 export const TransferGroupIdInput = TransferGroupIdSchema;
 
-export const CreateCardPurchaseInput = CardPurchaseFormSchema;
+export const CreateCardPurchaseInput = CardPurchaseFormSchema.extend(ClientIdFields);
 
 export const UpdateCardPurchaseInput = CardPurchaseFormSchema.extend({
   id: z.uuid(),

@@ -59,9 +59,12 @@ export const transactionRouter = router({
   create: subscribedProcedure
     .input(CreateTransactionInput)
     .mutation(async ({ input, ctx }) => {
+      const { id, ...transaction } = input;
+
       return await ctx.services.transaction.create({
+        id,
         userId: ctx.session.user.id,
-        transaction: input,
+        transaction,
       });
     }),
 
@@ -89,9 +92,12 @@ export const transactionRouter = router({
   createTransfer: subscribedProcedure
     .input(CreateTransferInput)
     .mutation(async ({ input, ctx }) => {
+      const { id, ...transfer } = input;
+
       return await ctx.services.transaction.createTransfer({
+        id,
         userId: ctx.session.user.id,
-        transfer: input,
+        transfer,
       });
     }),
 
@@ -119,9 +125,12 @@ export const transactionRouter = router({
   createCardPurchase: subscribedProcedure
     .input(CreateCardPurchaseInput)
     .mutation(async ({ input, ctx }) => {
+      const { id, ...purchase } = input;
+
       return await ctx.services.transaction.createCardPurchase({
+        id,
         userId: ctx.session.user.id,
-        purchase: input,
+        purchase,
       });
     }),
 

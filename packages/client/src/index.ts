@@ -16,6 +16,7 @@ export * from "./dashboard";
 export * from "./date-range";
 export * from "./errors";
 export * from "./month";
+export * from "./outbox";
 export * from "./pagination";
 export * from "./recurring";
 export * from "./subscription";

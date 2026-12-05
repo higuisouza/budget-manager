@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
 import { Screen } from "@/components/ui/screen";
 import { SkeletonList } from "@/components/ui/skeleton";
-import { useSignOut } from "@/hooks/use-sign-out";
+import { useGuardedSignOut } from "@/hooks/use-guarded-sign-out";
 import { authClient } from "@/lib/auth-client";
 import { AppearanceForm } from "@/modules/settings/components/appearance-form";
 import { LanguageForm } from "@/modules/settings/components/language-form";
@@ -19,7 +19,7 @@ import { SPACING } from "@/theme/tokens";
 export function UserSettingsScreen() {
   const t = useTranslate();
   const { data: session, isPending } = authClient.useSession();
-  const signOut = useSignOut();
+  const signOut = useGuardedSignOut();
 
   return (
     <Screen>
@@ -44,8 +44,9 @@ export function UserSettingsScreen() {
           <Button
             variant="destructive"
             label={t("nav.signOut")}
-            onPress={signOut}
+            onPress={signOut.request}
           />
+          {signOut.sheet}
         </View>
       ) : (
         <Empty

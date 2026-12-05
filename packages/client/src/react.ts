@@ -59,4 +59,10 @@ export * from "./hooks/subscription";
 export * from "./hooks/transaction";
 export * from "./hooks/wallet";
 export { useApiMutation } from "./use-api-mutation";
+export {
+  type QueuedResult,
+  useIsOnline,
+  useOutbox,
+  useQueueableCreate,
+} from "./offline";
 export { usePagedFilters } from "./use-paged-filters";

@@ -9,6 +9,7 @@ import { enums } from "./enums";
 import { errors } from "./errors";
 import { mcp } from "./mcp";
 import { nav } from "./nav";
+import { offline } from "./offline";
 import { onboarding } from "./onboarding";
 import { pagination } from "./pagination";
 import { recurring } from "./recurring";
@@ -37,6 +38,7 @@ export const messages = {
   ...errors,
   ...mcp,
   ...nav,
+  ...offline,
   ...onboarding,
   ...pagination,
   ...recurring,

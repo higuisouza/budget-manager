@@ -8,7 +8,7 @@ import { AccountAvatar } from "@/components/account-avatar";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { Text } from "@/components/ui/text";
-import { useSignOut } from "@/hooks/use-sign-out";
+import { useGuardedSignOut } from "@/hooks/use-guarded-sign-out";
 import { authClient } from "@/lib/auth-client";
 import { useColors } from "@/theme/theme-provider";
 import { CONTROL_HEIGHT, RADIUS, SPACING } from "@/theme/tokens";
@@ -70,7 +70,7 @@ export function AccountMenuSheet({
   const t = useTranslate();
   const colors = useColors();
   const router = useRouter();
-  const signOut = useSignOut();
+  const signOut = useGuardedSignOut();
   const { data: session } = authClient.useSession();
   const name = session?.user.name ?? "";
 
@@ -82,6 +82,7 @@ export function AccountMenuSheet({
   }
 
   return (
+    <>
     <Sheet open={open} onClose={onClose} title={t("common.menu")}>
       <View
         style={{ flexDirection: "row", alignItems: "center", gap: SPACING.md }}
@@ -133,9 +134,11 @@ export function AccountMenuSheet({
         label={t("nav.signOut")}
         onPress={() => {
           onClose();
-          signOut();
+          void InteractionManager.runAfterInteractions(signOut.request);
         }}
       />
     </Sheet>
+    {signOut.sheet}
+    </>
   );
 }
