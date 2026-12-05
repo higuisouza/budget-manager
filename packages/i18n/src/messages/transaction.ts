@@ -231,6 +231,10 @@ export const transaction = {
     "pt-BR": "Mais tipos de transação",
   },
 
+  "transaction.viewAll": {
+    en: "View transactions",
+    "pt-BR": "Ver transações",
+  },
   "transaction.detail.title": {
     en: "Transaction",
     "pt-BR": "Transação",

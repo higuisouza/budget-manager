@@ -104,6 +104,10 @@ export const dashboard = {
   },
   "dashboard.cashFlow.month": { en: "Month", "pt-BR": "Mês" },
 
+  "dashboard.spending.open": {
+    en: "View {category} transactions",
+    "pt-BR": "Ver transações de {category}",
+  },
   "dashboard.spending.title": {
     en: "Top spending categories",
     "pt-BR": "Principais categorias de gasto",

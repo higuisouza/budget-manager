@@ -870,6 +870,18 @@ outside it — a series materialized months ahead, a seeded past row — needs t
 rather than widened, which is what the stepper arrows are for and why the e2e suites reach for
 `pickDateRangePreset`, the `Previous period` / `Next period` labels, and `dayThisMonth`.
 
+**The ledger's filters and page live in the URL** (`/transaction?category=…&from=…&to=…&page=2`), so
+a filtered view survives a reload and can be linked to. `parseTransactionSearch` /
+`filtersFromSearch` / `searchFromFilters` (`packages/client/src/transaction-search.ts`, unit tested)
+are the one mapping, and only non-default values are written, so the bare URL is still this month.
+The page keeps its own copy of the state and mirrors it to the URL (filters `replace`, paging pushes),
+adopting the URL again only when it changes from outside — a link clicked while on the page. The
+loader reads `location.search` rather than declaring `loaderDeps`: deps would make every filter
+change a blocking route transition, and the chip would lag the click. Wallet, card and category
+detail views carry `View transactions` (`ViewTransactionsLink` on the web, `ViewTransactionsButton`
+on the phone, which passes a `link` param the screen adopts), and each dashboard spending row links
+to its category for that month.
+
 **Rows are listed oldest first**, and the day grouping in `transaction-rows.tsx` is a sequential
 sweep that never reorders, so the order is the repository's `orderBy` alone (`asc(occurrenceDate)`
 with `asc(id)` breaking ties, which is what keeps a page boundary from repeating or dropping a
