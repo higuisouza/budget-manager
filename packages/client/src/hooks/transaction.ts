@@ -9,7 +9,11 @@ import type {
   TransferFormDto,
   TransferGroupIdDto,
 } from "@budget-manager/schemas";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 import { useQueueableCreate } from "../offline";
 import { OutboxKind } from "../outbox";
@@ -20,6 +24,7 @@ import {
   transactionSummaryQueryInput,
   transactionsQueryInput,
 } from "../transaction";
+import { buildTransactionsCsv } from "../transaction-export";
 import { useApiMutation } from "../use-api-mutation";
 
 type WireTransactionRow = Omit<
@@ -64,6 +69,38 @@ export function useTransactionQuery(id: string | null) {
     ...api().transaction.getById.queryOptions({ id: id ?? "" }),
     enabled: id !== null,
     select: toTransactionRow,
+  });
+}
+
+/**
+ * Every row the filters match, not the page in view, as the CSV the export writes.
+ * Pages through `getAll` at the server's own ceiling, through the query cache, so a
+ * page the list already holds is not fetched twice.
+ */
+export function useExportTransactionsMutation() {
+  const queryClient = useQueryClient();
+
+  return useApiMutation<
+    { csv: string; count: number },
+    TransactionFiltersState
+  >({
+    mutationFn: async (filters) => {
+      const rows: TransactionRow[] = [];
+
+      for (let page = 1; ; page += 1) {
+        const data = await queryClient.fetchQuery(
+          api().transaction.getAll.queryOptions(
+            transactionsQueryInput(filters, page),
+          ),
+        );
+
+        rows.push(...data.rows.map(toTransactionRow));
+
+        if (data.rows.length === 0 || rows.length >= data.total) break;
+      }
+
+      return { csv: buildTransactionsCsv(rows), count: rows.length };
+    },
   });
 }
 

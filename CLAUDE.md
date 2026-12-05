@@ -1232,6 +1232,15 @@ so an issue can never outlive the field it names. The one native-only trap is th
 itself, so an empty category value is the primitive dropping a stale choice, **not** an edit —
 marking it edited would stop the file's own category being re-matched when the type is fixed.
 
+**The ledger exports what the filters match, on both platforms.** `buildTransactionsCsv`
+(`packages/client`, unit tested) writes the import template's six columns first in the same
+stable English vocabulary — so an export of income, expenses and card purchases imports straight
+back — then `status`, `currency`, `notes`. Transfer legs and card payments carry their raw kind in
+`type`, which the importer flags rather than guessing. Free text that starts like a spreadsheet
+formula gets a leading apostrophe. `useExportTransactionsMutation` pages `getAll` at its
+`PAGE_SIZE` ceiling through the query cache, so the file is every matching row rather than the
+page in view; the web downloads it (with a BOM, for Excel), the phone hands it to the share sheet.
+
 **A phone has no downloads folder**, so step one hands the template to the share sheet
 (`expo-sharing`) rather than downloading it — the same file under the same localized name, written to
 the cache. `expo-document-picker` picks the filled file and `expo-file-system`'s `new File(uri).text()`
