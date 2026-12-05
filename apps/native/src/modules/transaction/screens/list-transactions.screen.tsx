@@ -20,6 +20,7 @@ import { Screen } from "@/components/ui/screen";
 import { QueuedRows } from "@/modules/offline/components/queued-rows";
 import { SyncSheet } from "@/modules/offline/components/sync-sheet";
 import { useQueuedRows } from "@/modules/offline/components/use-queued-rows";
+import { ExportTransactionsButton } from "@/modules/transaction/components/export-transactions-button";
 import { TransactionDetailSheet } from "@/modules/transaction/components/transaction-detail-sheet";
 import { TransactionFilters } from "@/modules/transaction/components/transaction-list/transaction-filters";
 import { TransactionRows } from "@/modules/transaction/components/transaction-list/transaction-rows";
@@ -97,6 +98,8 @@ export function ListTransactionsScreen() {
             isFetching={isFetching}
             resource="transactions"
           />
+
+          <ExportTransactionsButton filters={filters} />
 
           {/* Keyed on the row, so opening a different record rebuilds the sheet
               rather than carrying the previous one's nested state over. */}
