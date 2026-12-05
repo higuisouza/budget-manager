@@ -1876,7 +1876,12 @@ bun's isolated-install `node_modules` to resolve them through, so pointing it at
 kills the process on its first import and every request is a `FUNCTION_INVOCATION_FAILED`
 (`ResolveMessage {}` in the logs). The entrypoint is `apps/server/entry.mjs`, a one-line re-export
 of `dist/index.mjs`: Vercel checks that the entrypoint exists *before* running the build, so it
-cannot name `dist/` directly. A dependency tsdown cannot inline breaks the deploy the same way. `/api/*` rewrites to the server service and the path prefix is stripped — **except** `/api/auth/*`, which is preserved so better-auth's route matching and generated callback URLs use one public base. `packages/env/src/server.ts` derives `BETTER_AUTH_URL`/`CORS_ORIGIN` from Vercel env vars when unset; both `trpc.ts` and `auth-client.ts` resolve the relative `/api` back to an absolute origin at runtime.
+cannot name `dist/` directly. A dependency tsdown cannot inline breaks the deploy the same way, and so does an optional peer a
+library `import()`s inside a `try`: tsdown leaves an undeclared one external, and Bun answers the
+missing package with an auto-install that dies on the read-only filesystem (`bun is unable to write
+files: ReadOnlyFileSystem`). That is why `apps/server` declares `@opentelemetry/api`, which
+better-auth's instrumentation loads that way. `grep -oE 'import\("[^."][^"]*"\)' apps/server/dist/*.mjs`
+should find nothing. `/api/*` rewrites to the server service and the path prefix is stripped — **except** `/api/auth/*`, which is preserved so better-auth's route matching and generated callback URLs use one public base. `packages/env/src/server.ts` derives `BETTER_AUTH_URL`/`CORS_ORIGIN` from Vercel env vars when unset; both `trpc.ts` and `auth-client.ts` resolve the relative `/api` back to an absolute origin at runtime.
 
 **Production deploys migrate the database before they build.** The `web` service's `buildCommand`
 runs `db:migrate:deploy` (`packages/db/scripts/migrate-deploy.ts`) first, which applies pending
