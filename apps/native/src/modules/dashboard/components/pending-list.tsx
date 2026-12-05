@@ -1,4 +1,6 @@
 import type { PendingItem } from "@budget-manager/client";
+import { useTransactionQuery } from "@budget-manager/client/react";
+import { useState } from "react";
 import { useI18n } from "@budget-manager/i18n/react";
 import { formatMinorUnits } from "@budget-manager/money";
 import { Feather } from "@expo/vector-icons";
@@ -13,14 +15,15 @@ import { Button } from "@/components/ui/button";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Text } from "@/components/ui/text";
 import { categoryColorOrNeutral } from "@/modules/category/colors";
+import { TransactionDetailSheet } from "@/modules/transaction/components/transaction-detail-sheet";
 import { useColors } from "@/theme/theme-provider";
 
 /**
- * Everything awaiting payment, overdue included and oldest first. A row here reads
- * exactly as it does in the ledger, because it is the same record — but `PendingItem`
- * is a projection of one, not a `TransactionRow`, so a row cannot open the transaction
- * detail sheet without inventing fields the payload does not carry. It sends the
- * reader to the ledger instead.
+ * Everything awaiting payment, overdue included and oldest first. A row here is the
+ * same record the ledger lists, so it opens the same detail sheet — Mark as paid, edit
+ * and delete included. `PendingItem` is only a projection, so the full row is fetched
+ * by id when one is picked; sending the reader to the ledger instead landed them on the
+ * current month, which does not hold the overdue rows this list exists to surface.
  */
 export function PendingList({
   items,
@@ -33,6 +36,8 @@ export function PendingList({
 }) {
   const { t, formatDateString } = useI18n();
   const colors = useColors();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = useTransactionQuery(selectedId);
   const overdueCount = items.filter((item) => item.occurrenceDate < today).length;
 
   return (
@@ -63,7 +68,7 @@ export function PendingList({
                 <RecordRow
                   key={item.id}
                   label={t("dashboard.pending.open", { name: item.name })}
-                  onSelect={onOpenTransactions}
+                  onSelect={() => setSelectedId(item.id)}
                   glyph={
                     <RecordGlyph color={ink}>
                       <Feather name="clock" size={20} color={ink} />
@@ -107,6 +112,14 @@ export function PendingList({
             onPress={onOpenTransactions}
           />
         </>
+      )}
+
+      {selected.data && selected.data.id === selectedId && (
+        <TransactionDetailSheet
+          key={selected.data.id}
+          transaction={selected.data}
+          onClose={() => setSelectedId(null)}
+        />
       )}
     </Card>
   );

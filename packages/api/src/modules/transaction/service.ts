@@ -31,7 +31,7 @@ export class TransactionService {
   ) {}
 
   async getById({ id, userId }: { id: string; userId: string }) {
-    const existing = await this.repository.findById({ id, userId });
+    const existing = await this.repository.findListRowById({ id, userId });
 
     if (!existing) {
       throw new NotFoundError("error.notFound.transaction");

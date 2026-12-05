@@ -72,9 +72,13 @@ function BillField({ form }: { form: UseCardPaymentFormReturnType }) {
               name={field.name}
               value={field.state.value ?? NO_BILL}
               disabled={!creditCardId || isPending}
-              onValueChange={(value) =>
-                field.handleChange(value === NO_BILL ? null : value)
-              }
+              onValueChange={(value) => {
+                field.handleChange(value === NO_BILL ? null : value);
+                const bill = data?.rows.find((row) => row.id === value);
+                if (bill && form.getFieldValue("amountCents") === 0) {
+                  form.setFieldValue("amountCents", bill.remainingCents);
+                }
+              }}
             >
               <SelectTrigger
                 aria-invalid={showErrors || undefined}
@@ -261,7 +265,15 @@ export function CardPaymentFormFields({
                   name={field.name}
                   value={field.state.value}
                   disabled={cardsPending || cardItems.length === 0}
-                  onValueChange={(value) => field.handleChange(value ?? "")}
+                  onValueChange={(value) => {
+                    field.handleChange(value ?? "");
+                    const billingWalletId = cards?.find(
+                      (card) => card.id === value,
+                    )?.defaultBillingWalletId;
+                    if (billingWalletId && !form.getFieldValue("walletId")) {
+                      form.setFieldValue("walletId", billingWalletId);
+                    }
+                  }}
                 >
                   <SelectTrigger
                     aria-invalid={showErrors || undefined}

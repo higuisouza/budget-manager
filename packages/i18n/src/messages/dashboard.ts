@@ -194,8 +194,8 @@ export const dashboard = {
     "pt-BR": "{paid} de {total} pago",
   },
   "dashboard.statements.open": {
-    en: "Find “{name}” in credit cards",
-    "pt-BR": "Encontrar “{name}” nos cartões de crédito",
+    en: "Pay the “{name}” statement",
+    "pt-BR": "Pagar a fatura do “{name}”",
   },
   "dashboard.statements.action": {
     en: "Record a payment",
@@ -233,7 +233,7 @@ export const dashboard = {
     "pt-BR": "Abrir transações",
   },
   "dashboard.pending.open": {
-    en: "Find “{name}” in transactions",
-    "pt-BR": "Encontrar “{name}” nas transações",
+    en: "Open “{name}”",
+    "pt-BR": "Abrir “{name}”",
   },
 } as const satisfies MessageTable;

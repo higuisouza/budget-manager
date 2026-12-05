@@ -386,6 +386,15 @@ transfers are excluded from month income/expense because they only shuffle money
 user's own wallets. `pending` returns *all* rows awaiting payment including overdue ones,
 oldest first — filtering to `date >= today` hid exactly the bills a user most needs to see.
 
+**The two dashboard lists are acted on in place, on both platforms.** An awaiting-payment row
+opens the same transaction detail dialog/sheet the ledger does — `PendingItem` is a projection,
+so the row is fetched through `transaction.getById`, which returns the ledger's own row shape
+(`useTransactionQuery`). Sending the reader to the ledger instead landed them on the current
+month, which never holds the overdue rows that list exists for. A statement row opens the card
+payment already filled in for that bill (card, statement, remaining amount, the card's default
+billing wallet). The payment form does the same two fills by hand: picking a card fills an empty
+wallet with its billing wallet, and picking a statement fills a zero amount with what remains.
+
 **The month in view is the last point of the trend, not a second query.** `getTrendMovements`
 groups once by `(month, currency, kind, status)` over the trailing `TREND_MONTHS` window —
 `occurrenceMonth` is a `to_char(...,'YYYY-MM')` grouping key, not a rule — and

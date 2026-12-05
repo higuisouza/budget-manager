@@ -18,6 +18,7 @@ import {
   apiForPage,
   bodyText,
   openApp,
+  openRecord,
   pickSelect,
   signUpThroughUi,
   todayIsoInPage,
@@ -170,6 +171,23 @@ describe("dashboard", () => {
     expect(body).toContain("1 overdue");
   }, 60_000);
 
+  test("an awaiting-payment row opens the record and settles it in place", async () => {
+    const detail = await openRecord(page, "Forgotten bill");
+
+    await detail
+      .getByRole("button", { name: "Mark as paid", exact: true })
+      .click();
+    await page
+      .locator("[data-list-row]")
+      .filter({ hasText: "Forgotten bill" })
+      .waitFor({ state: "detached", timeout: 15_000 });
+
+    const body = await bodyText(page);
+
+    expect(body).toContain("Rent due");
+    expect(body).not.toContain("1 overdue");
+  }, 60_000);
+
   test("shows card debt, credit available and the net position", async () => {
     const api = await apiForPage(page);
     const wallets = await api.wallet.getAll.query({});
@@ -217,37 +235,25 @@ describe("dashboard", () => {
     expect(body).toContain("Visa");
     expect(body).toContain("Overdue");
     expect(body).toContain("past its due date");
-    expect(await page.getByRole("link", { name: "Record a payment" }).count()).toBe(
-      1,
-    );
+    expect(
+      await page.getByRole("button", { name: "Record a payment" }).count(),
+    ).toBe(1);
   }, 60_000);
 
-  test("paying the statement clears it from the dashboard", async () => {
-    const api = await apiForPage(page);
-    const wallets = await api.wallet.getAll.query({});
-    const cards = await api.creditCard.options.query();
-    const target = wallets.rows[0];
-    const visa = cards[0];
+  test("a statement row opens its payment already filled in", async () => {
+    const form = await openRecord(page, "Visa");
 
-    if (!target || !visa) throw new Error("expected a wallet and a card");
+    expect(await form.getByLabel("Description", { exact: true }).inputValue()).toBe(
+      "Visa statement",
+    );
+    expect(await form.getByLabel("Amount", { exact: true }).inputValue()).toContain(
+      "1.200,00",
+    );
+    expect(await form.getByLabel("Pay from wallet", { exact: true }).innerText()).toContain(
+      "Checking",
+    );
 
-    const { statements } = await api.dashboard.getSummary.query({});
-    const bill = statements[0];
-
-    if (!bill) throw new Error("expected a statement");
-
-    await api.transaction.createCardPayment.mutate({
-      status: TransactionStatus.PAID,
-      name: "Settle Visa",
-      amountCents: bill.remainingCents,
-      occurrenceDate: "2020-03-18",
-      creditCardId: visa.id,
-      walletId: target.id,
-      creditCardBillId: bill.id,
-      notes: null,
-    });
-
-    await page.reload({ waitUntil: "networkidle" });
+    await form.getByRole("button", { name: "Record payment", exact: true }).click();
     await page
       .getByText("Nothing outstanding on your cards.")
       .waitFor({ state: "visible", timeout: 15_000 });
