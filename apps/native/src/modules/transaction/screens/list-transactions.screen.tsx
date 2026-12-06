@@ -16,7 +16,7 @@ import {
 import { useTranslate } from "@budget-manager/i18n/react";
 import { Feather } from "@expo/vector-icons";
 import { useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { View } from "react-native";
 
 import { ListError, ListLoading } from "@/components/list-state";
@@ -27,6 +27,7 @@ import { Screen } from "@/components/ui/screen";
 import { QueuedRows } from "@/modules/offline/components/queued-rows";
 import { SyncSheet } from "@/modules/offline/components/sync-sheet";
 import { useQueuedRows } from "@/modules/offline/components/use-queued-rows";
+import { BulkActionsBar } from "@/modules/transaction/components/transaction-list/bulk-actions-bar";
 import { ExportTransactionsButton } from "@/modules/transaction/components/export-transactions-button";
 import { MarkPastDuePaidButton } from "@/modules/transaction/components/mark-past-due-paid-button";
 import { TransactionDetailSheet } from "@/modules/transaction/components/transaction-detail-sheet";
@@ -34,6 +35,16 @@ import { TransactionFilters } from "@/modules/transaction/components/transaction
 import { TransactionRows } from "@/modules/transaction/components/transaction-list/transaction-rows";
 import { TransactionSummary } from "@/modules/transaction/components/transaction-list/transaction-summary";
 import { useColors } from "@/theme/theme-provider";
+import { SPACING } from "@/theme/tokens";
+
+function toggle(set: ReadonlySet<string>, id: string) {
+  const next = new Set(set);
+
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+
+  return next;
+}
 
 export function ListTransactionsScreen() {
   const t = useTranslate();
@@ -42,8 +53,30 @@ export function ListTransactionsScreen() {
   const [syncOpen, setSyncOpen] = useState(false);
   const queued = useQueuedRows();
   const preferredCurrency: string = usePreferredCurrency();
-  const { filters, page, setFilters, setPage } =
-    usePagedFilters<TransactionFiltersState>(defaultTransactionFilters());
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
+  const {
+    filters,
+    page,
+    setFilters: setPagedFilters,
+    setPage: setPagedPage,
+  } = usePagedFilters<TransactionFiltersState>(defaultTransactionFilters());
+  const setFilters = useCallback(
+    (next: TransactionFiltersState) => {
+      setSelectedIds(new Set());
+      setPagedFilters(next);
+    },
+    [setPagedFilters],
+  );
+  const setPage = useCallback(
+    (next: number) => {
+      setSelectedIds(new Set());
+      setPagedPage(next);
+    },
+    [setPagedPage],
+  );
   const params = useLocalSearchParams<Record<string, string>>();
   const linkKey = params.link
     ? JSON.stringify({ link: params.link, ...parseTransactionSearch(params) })
@@ -55,8 +88,8 @@ export function ListTransactionsScreen() {
     const { link: _link, ...search } = JSON.parse(linkKey) as TransactionSearch & {
       link: string;
     };
-    setFilters(filtersFromSearch(search));
-  }, [linkKey, setFilters]);
+    setPagedFilters(filtersFromSearch(search));
+  }, [linkKey, setPagedFilters]);
 
   const { data, isPending, isError, error, refetch, isRefetching, isFetching } =
     useTransactionsQuery(filters, page);
@@ -102,7 +135,35 @@ export function ListTransactionsScreen() {
         />
       ) : (
         <>
-          <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
+          {selecting ? (
+            <BulkActionsBar
+              selectedIds={selectedIds}
+              pageIds={data.rows.map((row) => row.id)}
+              onSelectAll={() =>
+                setSelectedIds(new Set(data.rows.map((row) => row.id)))
+              }
+              onClear={() => setSelectedIds(new Set())}
+              onDone={() => {
+                setSelecting(false);
+                setSelectedIds(new Set());
+              }}
+            />
+          ) : null}
+          <View
+            style={{
+              flexDirection: "row",
+              justifyContent: "flex-end",
+              gap: SPACING.sm,
+            }}
+          >
+            {selecting ? null : (
+              <Button
+                variant="outline"
+                size="sm"
+                label={t("transaction.bulk.start")}
+                onPress={() => setSelecting(true)}
+              />
+            )}
             <Button
               variant="ghost"
               size="sm"
@@ -126,8 +187,16 @@ export function ListTransactionsScreen() {
               }
             />
           </View>
-          <MarkPastDuePaidButton rows={data.rows} />
-          <TransactionRows transactions={data.rows} onSelect={setSelected} />
+          {selecting ? null : <MarkPastDuePaidButton rows={data.rows} />}
+          <TransactionRows
+            transactions={data.rows}
+            selectedIds={selecting ? selectedIds : undefined}
+            onSelect={(row) =>
+              selecting
+                ? setSelectedIds(toggle(selectedIds, row.id))
+                : setSelected(row)
+            }
+          />
 
           {summary.data ? (
             <TransactionSummary
