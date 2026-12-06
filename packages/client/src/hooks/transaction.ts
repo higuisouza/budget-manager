@@ -62,6 +62,7 @@ export function useTransactionsQuery(
 
 export const QUICK_SEARCH_MIN_LENGTH = 2;
 export const QUICK_SEARCH_LIMIT = 8;
+export const SUGGESTION_MIN_LENGTH = 2;
 
 export function useTransactionSearchQuery(term: string) {
   const search = term.trim();
@@ -79,6 +80,24 @@ export function useTransactionSearchQuery(term: string) {
       total: data.total,
       rows: data.rows.map(toTransactionRow),
     }),
+  });
+}
+
+export type SuggestableKind =
+  | typeof TransactionKind.INCOME
+  | typeof TransactionKind.EXPENSE
+  | typeof TransactionKind.CREDIT_CARD_PURCHASE;
+
+export function useTransactionSuggestionsQuery(
+  kind: SuggestableKind,
+  term: string,
+) {
+  const search = term.trim();
+
+  return useQuery({
+    ...api().transaction.suggestions.queryOptions({ kind, search }),
+    enabled: search.length >= SUGGESTION_MIN_LENGTH,
+    staleTime: 30_000,
   });
 }
 

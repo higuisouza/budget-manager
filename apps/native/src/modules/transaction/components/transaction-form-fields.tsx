@@ -24,6 +24,7 @@ import { Input, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useCategoryItems } from "@/modules/category/components/category-items";
 import { DateQuickPicks } from "@/components/date-quick-picks";
+import { DescriptionSuggestions } from "./description-suggestions";
 
 const KIND_TO_CATEGORY_TYPE: Record<TransactionFormKind, CategoryType> = {
   [TransactionKind.INCOME]: CategoryType.INCOME,
@@ -33,10 +34,12 @@ const KIND_TO_CATEGORY_TYPE: Record<TransactionFormKind, CategoryType> = {
 export function TransactionFormFields({
   form,
   children,
+  suggest = false,
 }: {
   form: UseTransactionFormReturnType;
   /** Slot for the recurrence fields, which live on this form by design. */
   children?: React.ReactNode;
+  suggest?: boolean;
 }) {
   const t = useTranslate();
   const labels = useEnumLabels();
@@ -103,6 +106,21 @@ export function TransactionFormFields({
               onBlur={field.handleBlur}
               onChangeText={field.handleChange}
             />
+            {suggest && (
+              <DescriptionSuggestions
+                kind={kind}
+                value={field.state.value}
+                onPick={(suggestion) => {
+                  field.handleChange(suggestion.name);
+                  if (suggestion.categoryId) {
+                    form.setFieldValue("categoryId", suggestion.categoryId);
+                  }
+                  if (form.getFieldValue("amountCents") === 0) {
+                    form.setFieldValue("amountCents", suggestion.amountCents);
+                  }
+                }}
+              />
+            )}
           </Field>
         )}
       </form.Field>

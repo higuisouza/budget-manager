@@ -1,6 +1,7 @@
 import type { TransactionRow } from "@budget-manager/client";
 import {
   QUICK_SEARCH_MIN_LENGTH,
+  useDebouncedValue,
   useTransactionSearchQuery,
 } from "@budget-manager/client/react";
 import { useTranslate } from "@budget-manager/i18n/react";
@@ -12,21 +13,9 @@ import {
   DialogTitle,
 } from "@budget-manager/ui/components/dialog";
 import { Input } from "@budget-manager/ui/components/input";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { TransactionRows } from "@/modules/transaction/components/transaction-list/transaction-rows";
-
-function useDebounced(value: string, delay = 250) {
-  const [debounced, setDebounced] = useState(value);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setDebounced(value), delay);
-
-    return () => clearTimeout(timer);
-  }, [value, delay]);
-
-  return debounced;
-}
 
 export function QuickSearchDialog({
   open,
@@ -39,7 +28,7 @@ export function QuickSearchDialog({
 }) {
   const t = useTranslate();
   const [term, setTerm] = useState("");
-  const debounced = useDebounced(term);
+  const debounced = useDebouncedValue(term);
   const ready = debounced.trim().length >= QUICK_SEARCH_MIN_LENGTH;
   const { data, isFetching } = useTransactionSearchQuery(debounced);
 

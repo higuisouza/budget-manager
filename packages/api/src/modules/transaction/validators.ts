@@ -14,7 +14,7 @@ import {
   hasDistinctWallets,
 } from "@budget-manager/schemas";
 import { z } from "zod";
-import { SearchTermInput } from "../../search";
+import { SEARCH_TERM_MAX_LENGTH, SearchTermInput } from "../../search";
 
 const ClientIdFields = { id: z.uuid().optional() };
 
@@ -86,3 +86,12 @@ export const TransactionSummaryInput = z
   .prefault({});
 
 export type TransactionSummaryDto = z.infer<typeof TransactionSummaryInput>;
+
+export const TransactionSuggestionsInput = z.object({
+  kind: z.enum([
+    TransactionKind.INCOME,
+    TransactionKind.EXPENSE,
+    TransactionKind.CREDIT_CARD_PURCHASE,
+  ]),
+  search: z.string().trim().min(1).max(SEARCH_TERM_MAX_LENGTH),
+});

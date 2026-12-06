@@ -62,7 +62,7 @@ export function CreateCardPurchaseSheet({
       isSubmitting={isSubmitting}
       onSubmit={() => void form.handleSubmit()}
     >
-      <CardPurchaseFormFields form={form} />
+      <CardPurchaseFormFields form={form} suggest />
     </FormSheet>
   );
 }
