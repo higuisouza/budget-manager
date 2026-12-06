@@ -5,6 +5,7 @@ import {
   RecordTag,
 } from "@/components/record-row";
 import {
+  dayTotals,
   transactionRepeatsLabel,
   type TransactionRow,
 } from "@budget-manager/client";
@@ -92,12 +93,13 @@ export function TransactionRows({
     >
       {groups.map((group) => (
         <li key={group.date}>
-          <p
+          <div
             data-group-header
-            className="mb-1 border-b border-border px-2 pb-2 text-sm font-semibold text-content-secondary"
+            className="mb-1 flex flex-row items-baseline justify-between gap-3 border-b border-border px-2 pb-2 text-sm font-semibold text-content-secondary"
           >
-            {formatDateString(group.date, "day")}
-          </p>
+            <span>{formatDateString(group.date, "day")}</span>
+            <DayTotalLabel rows={group.rows} />
+          </div>
           <ul>
             {group.rows.map((transaction) => {
               const isCredit = CREDITED_TRANSACTION_KINDS.includes(
@@ -171,4 +173,28 @@ export function TransactionRows({
       ))}
     </ul>
   );
+}
+
+function DayTotalLabel({ rows }: { rows: TransactionRow[] }) {
+  const totals = dayTotals(rows);
+
+  if (totals.length === 0) return null;
+
+  return (
+    <span data-day-total className="shrink-0 tabular-nums">
+      {totals.map(formatSigned).join(" · ")}
+    </span>
+  );
+}
+
+function formatSigned({
+  currencyCode,
+  netCents,
+}: {
+  currencyCode: string;
+  netCents: number;
+}) {
+  const sign = netCents > 0 ? "+" : netCents < 0 ? "−" : "";
+
+  return `${sign}${formatMinorUnits(Math.abs(netCents), currencyCode)}`;
 }

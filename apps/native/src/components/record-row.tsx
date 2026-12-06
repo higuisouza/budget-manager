@@ -206,12 +206,21 @@ export function RecordTag({
  * A date stated once and ruled off, rather than repeated on every row. Only the
  * ledger groups, which is why this lives beside the row rather than inside it.
  */
-export function RecordGroupHeader({ label }: { label: string }) {
+export function RecordGroupHeader({
+  label,
+  trailing,
+}: {
+  label: string;
+  trailing?: string;
+}) {
   const colors = useColors();
 
   return (
     <View
       style={{
+        flexDirection: "row",
+        justifyContent: "space-between",
+        gap: SPACING.sm,
         paddingHorizontal: SPACING.sm,
         paddingBottom: SPACING.sm,
         marginBottom: SPACING.xs,
@@ -222,6 +231,15 @@ export function RecordGroupHeader({ label }: { label: string }) {
       <Text variant="metaMedium" tone="secondary">
         {label}
       </Text>
+      {trailing ? (
+        <Text
+          variant="metaMedium"
+          tone="secondary"
+          style={{ fontVariant: ["tabular-nums"] }}
+        >
+          {trailing}
+        </Text>
+      ) : null}
     </View>
   );
 }
