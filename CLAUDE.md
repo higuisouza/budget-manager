@@ -430,7 +430,7 @@ that query needs a check there, not in `summary.test.ts`.
 `@better-auth/mcp` (JWT access tokens, `requireMcpAuth`) plus `@better-auth/cimd`, so clients
 identify themselves with a Client ID Metadata Document and there is no dynamic registration.
 `/token` is disabled because the plugin serves its own. Setup guides for each client are
-`docs/mcp.md` and the `/settings/connected-apps`.
+`docs/mcp.md` and `/settings/connected-apps`.
 
 - **Tools call the tRPC router, not the services.** `createCaller` builds a context from the token
   (`createTokenContext`), so every tool gets the same validators, domain errors, translations and
