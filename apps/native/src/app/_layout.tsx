@@ -190,7 +190,30 @@ function AppStack() {
           options={pushed(t("nav.creditCards"))}
         />
         <Stack.Screen name="category" options={pushed(t("nav.categories"))} />
-        <Stack.Screen name="settings" options={pushed(t("nav.settings"))} />
+        <Stack.Screen
+          name="settings/index"
+          options={pushed(t("nav.settings"))}
+        />
+        <Stack.Screen
+          name="settings/profile"
+          options={pushed(t("settings.nav.profile"))}
+        />
+        <Stack.Screen
+          name="settings/security"
+          options={pushed(t("settings.nav.security"))}
+        />
+        <Stack.Screen
+          name="settings/preferences"
+          options={pushed(t("settings.nav.preferences"))}
+        />
+        <Stack.Screen
+          name="settings/connected-apps"
+          options={pushed(t("settings.nav.connectedApps"))}
+        />
+        <Stack.Screen
+          name="settings/data"
+          options={pushed(t("settings.nav.data"))}
+        />
         <Stack.Screen
           name="transaction-import"
           options={pushed(t("transaction.import.title"))}

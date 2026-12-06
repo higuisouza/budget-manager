@@ -1,4 +1,4 @@
-import { type CurrencySummary } from "@budget-manager/client";
+import { currentMonth, type CurrencySummary } from "@budget-manager/client";
 import { useTranslate } from "@budget-manager/i18n/react";
 import { View } from "react-native";
 
@@ -117,6 +117,7 @@ export function CurrencySection({
         categories={summary.topCategories}
         currencyCode={summary.currencyCode}
         monthLabel={monthLabel}
+        month={summary.trend.at(-1)?.month ?? currentMonth()}
         expenseCents={summary.expenseCents}
       />
 

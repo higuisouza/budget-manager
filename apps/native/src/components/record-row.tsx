@@ -41,6 +41,7 @@ export function RecordRow({
   trailing,
   label,
   onSelect,
+  selected,
 }: {
   glyph?: React.ReactNode;
   /** The record's name, or whatever names it — a category renders its label. */
@@ -58,6 +59,7 @@ export function RecordRow({
   label: string;
   /** Omitted where the record has nowhere to open — the row then reads as plain. */
   onSelect?: () => void;
+  selected?: boolean;
 }) {
   const colors = useColors();
   const parts = (meta ?? []).filter((part): part is string => !!part);
@@ -113,10 +115,14 @@ export function RecordRow({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={selected === undefined ? undefined : { selected }}
       onPress={onSelect}
       style={({ pressed }) => [
         layout,
-        { backgroundColor: pressed ? colors.accent : "transparent" },
+        {
+          backgroundColor:
+            pressed || selected ? colors.accent : "transparent",
+        },
       ]}
     >
       {content}

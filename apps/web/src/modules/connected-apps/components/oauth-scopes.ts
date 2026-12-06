@@ -1,5 +1,6 @@
-export const READ_SCOPE = "kivo:read";
-export const WRITE_SCOPE = "kivo:write";
+import { READ_SCOPE, WRITE_SCOPE } from "@budget-manager/client";
+
+export { READ_SCOPE, WRITE_SCOPE, clientHost } from "@budget-manager/client";
 
 const PROFILE_SCOPES = ["profile", "email"];
 
@@ -43,12 +44,4 @@ export function summarizeScopes(scopes: readonly string[]): ScopeSummary[] {
   }
 
   return summaries;
-}
-
-export function clientHost(clientId: string) {
-  try {
-    return new URL(clientId).host;
-  } catch {
-    return clientId;
-  }
 }

@@ -14,6 +14,7 @@ export * from "./category";
 export * from "./credit-card";
 export * from "./currency-typing";
 export * from "./dashboard";
+export * from "./connected-apps";
 export * from "./date-range";
 export * from "./day-totals";
 export * from "./errors";

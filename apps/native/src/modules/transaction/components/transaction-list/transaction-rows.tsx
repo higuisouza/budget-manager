@@ -59,9 +59,11 @@ const STATUS_TONE: Record<TransactionStatus, RecordTagTone> = {
 export function TransactionRows({
   transactions,
   onSelect,
+  selectedIds,
 }: {
   transactions: TransactionRow[];
   onSelect: (transaction: TransactionRow) => void;
+  selectedIds?: ReadonlySet<string>;
 }) {
   const { t, formatDateString } = useI18n();
   const labels = useEnumLabels();
@@ -99,19 +101,51 @@ export function TransactionRows({
               ? categoryColor(colors, transaction.categoryColor)
               : colors.mutedForeground;
 
+            const isSelected = selectedIds?.has(transaction.id);
+
             return (
               <RecordRow
                 key={transaction.id}
-                label={t("transaction.detail.open", { name: transaction.name })}
+                label={
+                  selectedIds
+                    ? t("transaction.bulk.select", { name: transaction.name })
+                    : t("transaction.detail.open", { name: transaction.name })
+                }
                 onSelect={() => onSelect(transaction)}
+                selected={selectedIds ? isSelected : undefined}
                 glyph={
-                  <RecordGlyph color={ink}>
-                    <Feather
-                      name={KIND_ICONS[transaction.kind]}
-                      size={20}
-                      color={ink}
-                    />
-                  </RecordGlyph>
+                  selectedIds ? (
+                    <View
+                      style={{
+                        width: 44,
+                        height: 44,
+                        borderRadius: 22,
+                        alignItems: "center",
+                        justifyContent: "center",
+                        borderWidth: isSelected ? 0 : 1.5,
+                        borderColor: colors.border,
+                        backgroundColor: isSelected
+                          ? colors.primary
+                          : "transparent",
+                      }}
+                    >
+                      {isSelected ? (
+                        <Feather
+                          name="check"
+                          size={20}
+                          color={colors.primaryForeground}
+                        />
+                      ) : null}
+                    </View>
+                  ) : (
+                    <RecordGlyph color={ink}>
+                      <Feather
+                        name={KIND_ICONS[transaction.kind]}
+                        size={20}
+                        color={ink}
+                      />
+                    </RecordGlyph>
+                  )
                 }
                 primary={transaction.name}
                 // What it spends and where it sits, in that order — and nothing else.

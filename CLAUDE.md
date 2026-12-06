@@ -242,6 +242,11 @@ scrollable pill row below it, since the app sidebar already takes a column at `m
 gate once; `profile`, `security`, `preferences`, `connected-apps` and `data` each render their own
 cards. `/settings` and the old `/settings/user` redirect to `profile`. A new card joins the section
 it belongs to, and a new section is one entry in that list plus one route file.
+The phone mirrors it: `/settings` is a list of the same five sections (`SETTINGS_SECTIONS` in
+`apps/native/src/modules/settings/components/settings-nav.tsx`) plus Sign out, and each section is
+a pushed screen under `app/settings/`, gated on the session by `SettingsScreen`. Native has no
+oauth-provider client plugin, so its Connected apps section calls the same three `/oauth2/*`
+endpoints through `authClient.$fetch`.
 
 **User settings are better-auth's, not a tRPC module.** `/settings/profile` edits the name through
 `authClient.updateUser` and the password through `authClient.changePassword` — there is no

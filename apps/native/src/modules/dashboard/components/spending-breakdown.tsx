@@ -1,7 +1,13 @@
-import type { CategorySpend } from "@budget-manager/client";
+import {
+  TRANSACTION_CATEGORY_NONE,
+  currentMonthRange,
+  monthParts,
+  type CategorySpend,
+} from "@budget-manager/client";
 import { useTranslate } from "@budget-manager/i18n/react";
 import { formatMinorUnits } from "@budget-manager/money";
-import { View } from "react-native";
+import { useRouter } from "expo-router";
+import { Pressable, View } from "react-native";
 
 import { Card, CardHeader } from "@/components/ui/card";
 import { Meter } from "@/components/ui/meter";
@@ -9,7 +15,7 @@ import { Text } from "@/components/ui/text";
 import { categoryColorOrNeutral } from "@/modules/category/colors";
 import { CategoryLabel } from "@/modules/category/components/category-label";
 import { useColors } from "@/theme/theme-provider";
-import { SPACING } from "@/theme/tokens";
+import { RADIUS, SPACING } from "@/theme/tokens";
 
 /**
  * Each bar wears its category's own colour, so the same hue means the same category
@@ -20,15 +26,20 @@ export function SpendingBreakdown({
   categories,
   currencyCode,
   monthLabel,
+  month,
   expenseCents,
 }: {
   categories: CategorySpend[];
   currencyCode: string;
   monthLabel: string;
+  month: string;
   expenseCents: number;
 }) {
   const t = useTranslate();
   const colors = useColors();
+  const router = useRouter();
+  const { year, monthIndex } = monthParts(month);
+  const range = currentMonthRange(new Date(year, monthIndex, 1));
   const largest = categories[0]?.amountCents ?? 0;
   const ranked = categories.reduce((total, entry) => total + entry.amountCents, 0);
   const rest = expenseCents - ranked;
@@ -52,10 +63,37 @@ export function SpendingBreakdown({
                 ? Math.round((category.amountCents / expenseCents) * 100)
                 : 0;
 
+            const name = category.categoryId
+              ? category.name
+              : t("category.uncategorized");
+
             return (
-              <View
+              <Pressable
                 key={category.categoryId ?? "uncategorized"}
-                style={{ gap: SPACING.xs }}
+                accessibilityRole="link"
+                accessibilityLabel={t("dashboard.spending.open", {
+                  category: name,
+                })}
+                onPress={() =>
+                  router.navigate({
+                    pathname: "/transaction",
+                    params: {
+                      category:
+                        category.categoryId ?? TRANSACTION_CATEGORY_NONE,
+                      from: range.from,
+                      to: range.to,
+                      link: String(Date.now()),
+                    },
+                  })
+                }
+                style={({ pressed }) => ({
+                  gap: SPACING.xs,
+                  marginHorizontal: -SPACING.sm,
+                  paddingHorizontal: SPACING.sm,
+                  paddingVertical: SPACING.xs,
+                  borderRadius: RADIUS.lg,
+                  backgroundColor: pressed ? colors.accent : "transparent",
+                })}
               >
                 <View
                   style={{
@@ -67,13 +105,7 @@ export function SpendingBreakdown({
                   <View style={{ flex: 1, minWidth: 0 }}>
                     <CategoryLabel
                       color={category.color}
-                      // The bucket with no category has no name to return, so the
-                      // API's placeholder is a UI word the server cannot localize.
-                      name={
-                        category.categoryId
-                          ? category.name
-                          : t("category.uncategorized")
-                      }
+                      name={name}
                       variant="meta"
                     />
                   </View>
@@ -95,7 +127,7 @@ export function SpendingBreakdown({
                     },
                   ]}
                 />
-              </View>
+              </Pressable>
             );
           })}
         </View>
