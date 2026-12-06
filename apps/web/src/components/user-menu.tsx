@@ -68,7 +68,7 @@ export default function UserMenu() {
       <DropdownMenuContent side="top" className="w-(--anchor-width)">
         <DropdownMenuItem
           render={
-            <Link to="/settings/user">
+            <Link to="/settings">
               <GearIcon aria-hidden />
               {t("nav.settings")}
             </Link>

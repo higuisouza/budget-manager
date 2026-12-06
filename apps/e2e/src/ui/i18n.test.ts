@@ -59,14 +59,14 @@ function says(text: string, expected: string) {
 }
 
 async function switchLanguage(triggerLabel: string, option: string) {
-  await page.goto(`${WEB_URL}/settings/user`, { waitUntil: "networkidle" });
+  await page.goto(`${WEB_URL}/settings/preferences`, { waitUntil: "networkidle" });
   await pickSelect(page, page, triggerLabel, option);
   await page.getByRole("button", { name: /save language|salvar idioma/i }).click();
 }
 
 describe("language", () => {
   test("a new account reads English", async () => {
-    await page.goto(`${WEB_URL}/settings/user`, { waitUntil: "networkidle" });
+    await page.goto(`${WEB_URL}/settings/preferences`, { waitUntil: "networkidle" });
 
     expect(says(await screenText(), en("settings.title"))).toBe(true);
     expect(says(await screenText(), en("settings.language.title"))).toBe(true);
@@ -82,7 +82,7 @@ describe("language", () => {
 
     const text = await screenText();
 
-    expect(says(text, pt("settings.profile.title"))).toBe(true);
+    expect(says(text, pt("settings.nav.profile"))).toBe(true);
     expect(says(text, pt("settings.defaults.title"))).toBe(true);
     expect(says(text, pt("settings.defaults.currencyHint"))).toBe(true);
     expect(says(text, en("settings.defaults.currencyHint"))).toBe(false);
