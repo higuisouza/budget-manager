@@ -1,6 +1,42 @@
 import type { MessageTable } from "./table";
 
 export const wallet = {
+  "wallet.adjust.action": { en: "Adjust balance", "pt-BR": "Ajustar saldo" },
+  "wallet.adjust.title": {
+    en: "Adjust {name}'s balance",
+    "pt-BR": "Ajustar saldo de {name}",
+  },
+  "wallet.adjust.description": {
+    en: "Enter what your bank shows. The difference is recorded today as a paid income or expense, so your history stays intact.",
+    "pt-BR": "Informe o saldo que o banco mostra. A diferença é registrada hoje como receita ou despesa paga, mantendo o histórico intacto.",
+  },
+  "wallet.adjust.current": {
+    en: "Current balance",
+    "pt-BR": "Saldo atual",
+  },
+  "wallet.adjust.actual": { en: "Actual balance", "pt-BR": "Saldo real" },
+  "wallet.adjust.income": {
+    en: "Records an income of {amount}.",
+    "pt-BR": "Registra uma receita de {amount}.",
+  },
+  "wallet.adjust.expense": {
+    en: "Records an expense of {amount}.",
+    "pt-BR": "Registra uma despesa de {amount}.",
+  },
+  "wallet.adjust.none": {
+    en: "The balances already match.",
+    "pt-BR": "Os saldos já conferem.",
+  },
+  "wallet.adjust.submit": { en: "Adjust", "pt-BR": "Ajustar" },
+  "wallet.adjust.submitting": { en: "Adjusting…", "pt-BR": "Ajustando…" },
+  "wallet.adjust.transactionName": {
+    en: "Balance adjustment",
+    "pt-BR": "Ajuste de saldo",
+  },
+  "wallet.adjust.toast": {
+    en: "Balance adjusted",
+    "pt-BR": "Saldo ajustado",
+  },
   "wallet.title": { en: "Wallets", "pt-BR": "Carteiras" },
   "wallet.caption": { en: "Your wallets", "pt-BR": "Suas carteiras" },
   "wallet.loading": {

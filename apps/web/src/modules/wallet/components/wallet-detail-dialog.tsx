@@ -7,10 +7,11 @@ import { Button } from "@budget-manager/ui/components/button";
 import { formatMinorUnits } from "@budget-manager/ui/lib/currency";
 import { useState } from "react";
 
+import { AdjustBalanceDialog } from "./adjust-balance-dialog";
 import { ArchiveWalletDialog } from "./archive-wallet-dialog";
 import { EditWalletDialog } from "./edit-wallet-dialog";
 
-type NestedDialog = "edit" | "archive" | null;
+type NestedDialog = "edit" | "adjust" | "archive" | null;
 
 /** What a wallet row opens: the record in full, with its actions gathered here. */
 export function WalletDetailDialog({
@@ -42,6 +43,9 @@ export function WalletDetailDialog({
             <ViewTransactionsLink
               search={{ account: walletAccountValue(wallet.id) }}
             />
+            <Button variant="outline" onClick={() => setDialog("adjust")}>
+              {t("wallet.adjust.action")}
+            </Button>
             <Button variant="outline" onClick={() => setDialog("edit")}>
               {t("common.edit")}
             </Button>
@@ -74,6 +78,16 @@ export function WalletDetailDialog({
 
       {dialog === "edit" && (
         <EditWalletDialog
+          key={wallet.id}
+          wallet={wallet}
+          open
+          onOpenChange={(next) => {
+            if (!next) onClose();
+          }}
+        />
+      )}
+      {dialog === "adjust" && (
+        <AdjustBalanceDialog
           key={wallet.id}
           wallet={wallet}
           open

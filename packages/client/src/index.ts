@@ -7,6 +7,7 @@
  * Both apps read this one copy. A filter that exists on the web and not on the phone
  * is a bug in a screen, not a difference in what the two know how to ask for.
  */
+export * from "./balance-adjustment";
 export * from "./budget";
 export * from "./budget-repeats";
 export * from "./category";
