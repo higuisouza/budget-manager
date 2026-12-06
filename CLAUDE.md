@@ -1003,7 +1003,10 @@ date**, newest first (`useTransactionSearchQuery`, which is `transaction.getAll`
 `d/t/b/w/c/k` navigates; `?` lists them. `shortcutFor` is the pure, unit-tested mapping. Single keys are
 ignored while typing or while any dialog is open, so they can never fire inside a form; a result opens
 the same `TransactionDetailDialog` the ledger does. The sidebar and the phone top bar carry a Search
-button for anyone who does not use the keyboard.
+button for anyone who does not use the keyboard. The native app has the same search: a search icon in `AppBar`
+(held by `useCreateTransactionActions`, since the header remounts per screen) opens
+`QuickSearchSheet`, and a result opens `TransactionDetailSheet` once the search sheet has finished
+dismissing.
 
 Import aliases: `@/*` → `apps/web/src/*`, `@budget-manager/ui/components/<name>` for primitives.
 
