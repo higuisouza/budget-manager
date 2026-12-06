@@ -7,6 +7,7 @@ import { wallets } from "@budget-manager/db/schema/wallet";
 import {
   MONTH_EXPENSE_KINDS,
   type BudgetFormDto,
+  type TransactionKind,
 } from "@budget-manager/schemas";
 import { and, asc, eq, gte, ilike, inArray, lte, or, sql } from "drizzle-orm";
 import { containsPattern } from "../../search";
@@ -500,10 +501,12 @@ export class BudgetRepository {
     userId,
     from,
     to,
+    kinds = MONTH_EXPENSE_KINDS,
   }: {
     userId: string;
     from: string;
     to: string;
+    kinds?: readonly TransactionKind[];
   }) {
     return this.db
       .select({
@@ -526,7 +529,7 @@ export class BudgetRepository {
         and(
           eq(transactionOccurrences.userId, userId),
           ownerNotArchived,
-          inArray(transactionOccurrences.kind, MONTH_EXPENSE_KINDS),
+          inArray(transactionOccurrences.kind, kinds),
           gte(transactionOccurrences.occurrenceDate, from),
           lte(transactionOccurrences.occurrenceDate, to),
         ),

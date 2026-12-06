@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { ViewTransactionsButton } from "@/components/view-transactions-button";
 
 import { ArchiveCategorySheet } from "./archive-category-sheet";
+import { CategoryHistory } from "./category-history";
 import { EditCategorySheet } from "./edit-category-sheet";
 import { MergeCategorySheet } from "./merge-category-sheet";
 
@@ -42,6 +43,7 @@ export function CategoryDetailSheet({
         }}
         title={t("category.detail.title")}
         description={category.name}
+        extra={<CategoryHistory categoryId={category.id} color={category.color} />}
         actions={
           <>
             <ViewTransactionsButton
