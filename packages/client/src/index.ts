@@ -15,6 +15,7 @@ export * from "./credit-card";
 export * from "./currency-typing";
 export * from "./dashboard";
 export * from "./date-range";
+export * from "./day-totals";
 export * from "./errors";
 export * from "./month";
 export * from "./outbox";

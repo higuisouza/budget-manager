@@ -42,6 +42,19 @@ afterAll(async () => {
   await closeApp(session);
 }, 30_000);
 
+describe("day totals", () => {
+  test("each date heading states what that day did", async () => {
+    const totals = await page
+      .locator("[data-group-header] [data-day-total]")
+      .allInnerTexts();
+
+    expect(totals.map((text) => text.replace(/[\u00a0\u202f]/g, " "))).toEqual([
+      "−R$ 250,00",
+      "−R$ 250,00",
+    ]);
+  });
+});
+
 describe("ledger order", () => {
   test("flips to newest first and keeps it in the URL", async () => {
     expect((await rowTexts(page)).map((cells) => cells[0])).toEqual(["Early", "Late"]);

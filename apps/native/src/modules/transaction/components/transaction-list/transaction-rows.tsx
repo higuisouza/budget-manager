@@ -1,4 +1,4 @@
-import type { TransactionRow } from "@budget-manager/client";
+import { dayTotals, type TransactionRow } from "@budget-manager/client";
 import { useEnumLabels } from "@budget-manager/client/react";
 import { useI18n } from "@budget-manager/i18n/react";
 import { formatMinorUnits } from "@budget-manager/money";
@@ -86,7 +86,10 @@ export function TransactionRows({
       {groups.map((group) => (
         <Fragment key={group.date}>
           <View style={{ marginTop: SPACING.md }}>
-            <RecordGroupHeader label={formatDateString(group.date, "day")} />
+            <RecordGroupHeader
+              label={formatDateString(group.date, "day")}
+              trailing={dayTotals(group.rows).map(formatSigned).join(" · ")}
+            />
           </View>
           {group.rows.map((transaction) => {
             const isCredit = CREDITED_TRANSACTION_KINDS.includes(
@@ -147,4 +150,16 @@ export function TransactionRows({
       ))}
     </RecordList>
   );
+}
+
+function formatSigned({
+  currencyCode,
+  netCents,
+}: {
+  currencyCode: string;
+  netCents: number;
+}) {
+  const sign = netCents > 0 ? "+" : netCents < 0 ? "−" : "";
+
+  return `${sign}${formatMinorUnits(Math.abs(netCents), currencyCode)}`;
 }
