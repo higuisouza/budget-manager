@@ -35,7 +35,7 @@ describe("account reset", () => {
 
     expect((await api.category.getAll.query({})).total).toBeGreaterThan(0);
 
-    await page.goto(`${WEB_URL}/settings/user`, { waitUntil: "networkidle" });
+    await page.goto(`${WEB_URL}/settings/data`, { waitUntil: "networkidle" });
     await page
       .getByRole("button", { name: en("settings.reset.open"), exact: true })
       .click();

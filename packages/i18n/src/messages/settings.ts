@@ -11,6 +11,19 @@ export const settings = {
     "pt-BR": "Carregando configurações",
   },
 
+  "settings.nav.label": {
+    en: "Settings sections",
+    "pt-BR": "Seções das configurações",
+  },
+  "settings.nav.profile": { en: "Profile", "pt-BR": "Perfil" },
+  "settings.nav.security": { en: "Security", "pt-BR": "Segurança" },
+  "settings.nav.preferences": { en: "Preferences", "pt-BR": "Preferências" },
+  "settings.nav.connectedApps": {
+    en: "Connected apps",
+    "pt-BR": "Apps conectados",
+  },
+  "settings.nav.data": { en: "Account data", "pt-BR": "Dados da conta" },
+
   "settings.profile.title": { en: "Profile", "pt-BR": "Perfil" },
   "settings.profile.description": {
     en: "How your account is identified across the app.",

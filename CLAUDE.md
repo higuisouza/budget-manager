@@ -236,7 +236,14 @@ indistinguishable bars. It ships a hand-added `UPDATE` that deals the palette ou
 a spread of hues the first time it loaded. A generated migration is fine to extend this way —
 the snapshot only tracks DDL, so `db:generate` still reports no changes afterwards.
 
-**User settings are better-auth's, not a tRPC module.** `/settings/user` edits the name through
+**Settings is a layout route with one page per section.** `routes/_auth/settings/route.tsx` draws
+the header, the section nav (`SETTINGS_SECTIONS` in `settings-nav.tsx`: a column at `lg`, a
+scrollable pill row below it, since the app sidebar already takes a column at `md`) and the session
+gate once; `profile`, `security`, `preferences`, `connected-apps` and `data` each render their own
+cards. `/settings` and the old `/settings/user` redirect to `profile`. A new card joins the section
+it belongs to, and a new section is one entry in that list plus one route file.
+
+**User settings are better-auth's, not a tRPC module.** `/settings/profile` edits the name through
 `authClient.updateUser` and the password through `authClient.changePassword` — there is no
 `user` router, service or repository, because better-auth already owns password verification,
 session revocation and the `user` row. `preferredCurrency` rides along as the one
@@ -423,7 +430,7 @@ that query needs a check there, not in `summary.test.ts`.
 `@better-auth/mcp` (JWT access tokens, `requireMcpAuth`) plus `@better-auth/cimd`, so clients
 identify themselves with a Client ID Metadata Document and there is no dynamic registration.
 `/token` is disabled because the plugin serves its own. Setup guides for each client are
-`docs/mcp.md` and the Connected AI apps section of `/settings/user`.
+`docs/mcp.md` and the `/settings/connected-apps`.
 
 - **Tools call the tRPC router, not the services.** `createCaller` builds a context from the token
   (`createTokenContext`), so every tool gets the same validators, domain errors, translations and
@@ -959,7 +966,7 @@ the `useXForm` hooks in `@budget-manager/client/react`, so that logic is stated 
 **That includes the auth forms**, even though they are the two that validate `onSubmit` only
 (nothing to revalidate before the one submit that matters). `SignInFormSchema` and
 `SignUpFormSchema` are composed in `packages/schemas` from the same `UserNameSchema` /
-`NewPasswordSchema` the settings screen writes through — sign-up and `/settings/user` both write
+`NewPasswordSchema` the settings screen writes through — sign-up and the settings screen both write
 `user.name` and both write a password, so a rule either screen invents locally is a rule the
 other one disagrees with. They had: sign-up took a name of any length that the profile form then
 refused to save, and a password past better-auth's own ceiling.
@@ -1605,7 +1612,7 @@ out gave *1 de jul. – 31 de jul. de 2026*, which does not fit beside the stepp
 arrows on a phone), and a chart's axis gutter has to hold the longest tick across
 locales, not the English one.
 
-The language selector lives on `/settings/user`, and its options are the one
+The language selector lives on `/settings/preferences`, and its options are the one
 thing on that screen that is **not** translated: each language names itself
 (`LocaleLabelMap`), so a reader looking for their own language in a list they
 cannot read finds *Português*, never *Portuguese*.

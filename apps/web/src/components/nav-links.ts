@@ -21,7 +21,7 @@ export const SETTINGS_LINKS = [
   { to: "/wallet", label: "nav.wallets", icon: WalletIcon },
   { to: "/credit-card", label: "nav.creditCards", icon: CreditCardIcon },
   { to: "/category", label: "nav.categories", icon: TagIcon },
-  { to: "/settings/user", label: "nav.settings", icon: GearIcon },
+  { to: "/settings", label: "nav.settings", icon: GearIcon },
   { to: "/billing", label: "subscription.title", icon: SealCheckIcon },
 ] as const satisfies readonly { to: string; label: MessageKey; icon: unknown }[];
 
