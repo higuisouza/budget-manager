@@ -30,6 +30,8 @@ const { trpc, queryClient, trpcClient } = createClientRuntime({
   auth: {
     updateUser: (values) => authClient.updateUser(values),
     changePassword: (values) => authClient.changePassword(values),
+    refreshSession: () =>
+      authClient.getSession({ query: { disableCookieCache: true } }),
     // The `_auth` layout reads the session through a 10s cache, which a write to the
     // `user` row has just made stale.
     onSessionChanged: invalidateSessionCache,

@@ -49,7 +49,8 @@ export async function signUpClient(options?: { onboarded?: boolean }) {
 
   const cookie = res.headers
     .getSetCookie()
-    .map((value) => value.split(";")[0])
+    .map((value) => value.split(";")[0] ?? "")
+    .filter((pair) => !pair.split("=")[0]?.endsWith("session_data"))
     .join("; ");
 
   if (!cookie) {
