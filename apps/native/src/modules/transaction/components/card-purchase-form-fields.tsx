@@ -8,7 +8,11 @@ import {
   useEnumLabels,
 } from "@budget-manager/client/react";
 import { useTranslate } from "@budget-manager/i18n/react";
-import { CategoryType, TransactionStatus } from "@budget-manager/schemas";
+import {
+  CategoryType,
+  TransactionKind,
+  TransactionStatus,
+} from "@budget-manager/schemas";
 import { useSelector } from "@tanstack/react-form";
 
 import { CurrencyInput } from "@/components/ui/currency-input";
@@ -18,11 +22,14 @@ import { Input, Textarea } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { useCategoryItems } from "@/modules/category/components/category-items";
 import { DateQuickPicks } from "@/components/date-quick-picks";
+import { DescriptionSuggestions } from "./description-suggestions";
 
 export function CardPurchaseFormFields({
   form,
+  suggest = false,
 }: {
   form: UseCardPurchaseFormReturnType;
+  suggest?: boolean;
 }) {
   const t = useTranslate();
   const labels = useEnumLabels();
@@ -61,6 +68,21 @@ export function CardPurchaseFormFields({
               onBlur={field.handleBlur}
               onChangeText={field.handleChange}
             />
+            {suggest && (
+              <DescriptionSuggestions
+                kind={TransactionKind.CREDIT_CARD_PURCHASE}
+                value={field.state.value}
+                onPick={(suggestion) => {
+                  field.handleChange(suggestion.name);
+                  if (suggestion.categoryId) {
+                    form.setFieldValue("categoryId", suggestion.categoryId);
+                  }
+                  if (form.getFieldValue("amountCents") === 0) {
+                    form.setFieldValue("amountCents", suggestion.amountCents);
+                  }
+                }}
+              />
+            )}
           </Field>
         )}
       </form.Field>

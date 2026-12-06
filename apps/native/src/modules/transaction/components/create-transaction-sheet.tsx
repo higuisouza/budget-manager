@@ -144,7 +144,7 @@ export function CreateTransactionSheet({
         void form.handleSubmit();
       }}
     >
-      <TransactionFormFields form={form}>
+      <TransactionFormFields form={form} suggest>
         <RepeatsFields value={repeat} onChange={setRepeat} />
       </TransactionFormFields>
       <Button

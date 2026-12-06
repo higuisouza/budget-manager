@@ -2,6 +2,10 @@ import type { MessageTable } from "./table";
 
 export const transaction = {
   "transaction.title": { en: "Transactions", "pt-BR": "Transações" },
+  "transaction.suggestions.label": {
+    en: "Suggestions from past transactions",
+    "pt-BR": "Sugestões de transações anteriores",
+  },
   "transaction.caption": {
     en: "Your transactions",
     "pt-BR": "Suas transações",

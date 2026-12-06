@@ -72,7 +72,7 @@ export function CreateCardPurchaseDialog({
         </DialogHeader>
 
         <form id={formId} onSubmit={handleSubmit}>
-          <CardPurchaseFormFields form={form} />
+          <CardPurchaseFormFields form={form} suggest />
         </form>
 
         <DialogFooter>

@@ -134,7 +134,7 @@ export function CreateTransactionDialog({
         </DialogHeader>
 
         <form id={formId} onSubmit={handleSubmit}>
-          <TransactionFormFields form={form}>
+          <TransactionFormFields form={form} suggest>
             <RepeatsFields value={repeat} onChange={setRepeat} />
           </TransactionFormFields>
         </form>

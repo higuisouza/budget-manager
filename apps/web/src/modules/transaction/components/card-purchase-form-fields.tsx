@@ -7,7 +7,7 @@ import {
 import { useCategoryOptionsQuery } from "@budget-manager/client/react";
 import { useEnumLabels } from "@budget-manager/client/react";
 import { useTranslate } from "@budget-manager/i18n/react";
-import { TransactionStatus } from "@budget-manager/schemas";
+import { TransactionKind, TransactionStatus } from "@budget-manager/schemas";
 import { CurrencyInput } from "@budget-manager/ui/components/currency-input";
 import { DatePicker } from "@budget-manager/ui/components/date-picker";
 import {
@@ -27,6 +27,7 @@ import {
 } from "@budget-manager/ui/components/select";
 import { Textarea } from "@budget-manager/ui/components/textarea";
 import { useSelector } from "@tanstack/react-form";
+import { DescriptionSuggestions } from "./description-suggestions";
 import { FieldRow } from "./field-row";
 import type { UseCardPurchaseFormReturnType } from "@budget-manager/client/react";
 import { CategoryType } from "@budget-manager/schemas";
@@ -80,8 +81,10 @@ function CardAmountField({ form }: { form: UseCardPurchaseFormReturnType }) {
 
 export function CardPurchaseFormFields({
   form,
+  suggest = false,
 }: {
   form: UseCardPurchaseFormReturnType;
+  suggest?: boolean;
 }) {
   const t = useTranslate();
   const labels = useEnumLabels();
@@ -137,6 +140,21 @@ export function CardPurchaseFormFields({
                 aria-invalid={showErrors || undefined}
                 aria-describedby={showErrors ? errorId : undefined}
               />
+              {suggest && (
+                <DescriptionSuggestions
+                  kind={TransactionKind.CREDIT_CARD_PURCHASE}
+                  value={field.state.value}
+                  onPick={(suggestion) => {
+                    field.handleChange(suggestion.name);
+                    if (suggestion.categoryId) {
+                      form.setFieldValue("categoryId", suggestion.categoryId);
+                    }
+                    if (form.getFieldValue("amountCents") === 0) {
+                      form.setFieldValue("amountCents", suggestion.amountCents);
+                    }
+                  }}
+                />
+              )}
               <FieldError
                 id={errorId}
                 errors={showErrors ? field.state.meta.errors : []}

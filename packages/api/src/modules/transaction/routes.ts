@@ -8,6 +8,7 @@ import {
   ListTransactionsInput,
   TransactionIdInput,
   TransactionIdsInput,
+  TransactionSuggestionsInput,
   TransactionSummaryInput,
   TransferGroupIdInput,
   UpdateCardPaymentInput,
@@ -44,6 +45,15 @@ export const transactionRouter = router({
     .input(TransactionSummaryInput)
     .query(async ({ input, ctx }) => {
       return await ctx.services.transaction.getSummary({
+        userId: ctx.session.user.id,
+        ...input,
+      });
+    }),
+
+  suggestions: subscribedProcedure
+    .input(TransactionSuggestionsInput)
+    .query(async ({ input, ctx }) => {
+      return await ctx.services.transaction.getSuggestions({
         userId: ctx.session.user.id,
         ...input,
       });

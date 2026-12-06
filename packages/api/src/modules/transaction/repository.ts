@@ -270,6 +270,39 @@ export class TransactionRepository {
     return rows.map(toDomainListRow);
   }
 
+  async recentByName({
+    userId,
+    kind,
+    search,
+    limit,
+  }: {
+    userId: string;
+    kind: TransactionKind;
+    search: string;
+    limit: number;
+  }) {
+    return this.db
+      .select({
+        name: transactionOccurrences.name,
+        categoryId: transactionOccurrences.categoryId,
+        amountCents: transactionOccurrences.amountCents,
+        occurrenceDate: transactionOccurrences.occurrenceDate,
+      })
+      .from(transactionOccurrences)
+      .where(
+        and(
+          eq(transactionOccurrences.userId, userId),
+          eq(transactionOccurrences.kind, kind),
+          ilike(transactionOccurrences.name, containsPattern(search)),
+        ),
+      )
+      .orderBy(
+        desc(transactionOccurrences.occurrenceDate),
+        desc(transactionOccurrences.createdAt),
+      )
+      .limit(limit);
+  }
+
   async count({
     userId,
     ...filters

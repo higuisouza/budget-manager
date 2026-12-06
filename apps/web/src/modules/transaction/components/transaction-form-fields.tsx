@@ -34,6 +34,7 @@ import { Textarea } from "@budget-manager/ui/components/textarea";
 import { useSelector } from "@tanstack/react-form";
 import type { UseTransactionFormReturnType } from "@budget-manager/client/react";
 import { TRANSACTION_CATEGORY_NONE } from "@budget-manager/client";
+import { DescriptionSuggestions } from "./description-suggestions";
 import { FieldRow } from "./field-row";
 import { DateQuickPicks } from "@/components/date-quick-picks";
 
@@ -247,13 +248,16 @@ function DateField({ form }: { form: UseTransactionFormReturnType }) {
 export function TransactionFormFields({
   form,
   children,
+  suggest = false,
 }: {
   form: UseTransactionFormReturnType;
   /** Slot for the recurrence fields, which live on this form by design. */
   children?: React.ReactNode;
+  suggest?: boolean;
 }) {
   const t = useTranslate();
   const labels = useEnumLabels();
+  const kind = useSelector(form.store, (state) => state.values.kind);
 
   const kindItems = TRANSACTION_FORM_KINDS.map((kind) => ({
     label: labels.transactionKind(kind),
@@ -332,6 +336,21 @@ export function TransactionFormFields({
                 aria-invalid={showErrors || undefined}
                 aria-describedby={showErrors ? errorId : undefined}
               />
+              {suggest && (
+                <DescriptionSuggestions
+                  kind={kind}
+                  value={field.state.value}
+                  onPick={(suggestion) => {
+                    field.handleChange(suggestion.name);
+                    if (suggestion.categoryId) {
+                      form.setFieldValue("categoryId", suggestion.categoryId);
+                    }
+                    if (form.getFieldValue("amountCents") === 0) {
+                      form.setFieldValue("amountCents", suggestion.amountCents);
+                    }
+                  }}
+                />
+              )}
               <FieldError
                 id={errorId}
                 errors={showErrors ? field.state.meta.errors : []}

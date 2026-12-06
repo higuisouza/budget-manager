@@ -17,6 +17,10 @@ import type { CreditCardService } from "../credit-card";
 import { buildImportInsertValues, importBillKey } from "./import-values";
 import type { TransactionFilters, TransactionRepository } from "./repository";
 import { buildTransactionSummary } from "./summary";
+import { buildSuggestions } from "./suggestions";
+
+const SUGGESTION_LIMIT = 5;
+const SUGGESTION_SCAN_LIMIT = 200;
 
 const KIND_TO_CATEGORY_TYPE: Record<TransactionFormKind, CategoryType> = {
   [TransactionKind.INCOME]: CategoryType.INCOME,
@@ -58,6 +62,25 @@ export class TransactionService {
     ]);
 
     return { rows, total, limit, offset };
+  }
+
+  async getSuggestions({
+    userId,
+    kind,
+    search,
+  }: {
+    userId: string;
+    kind: TransactionKind;
+    search: string;
+  }) {
+    const rows = await this.repository.recentByName({
+      userId,
+      kind,
+      search,
+      limit: SUGGESTION_SCAN_LIMIT,
+    });
+
+    return buildSuggestions(rows, search, SUGGESTION_LIMIT);
   }
 
   /**
