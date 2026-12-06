@@ -2,6 +2,7 @@ import { subscribedProcedure, router } from "../../index";
 import {
   BudgetIdInput,
   BudgetMonthInput,
+  CategoryHistoryInput,
   BudgetPeriodIdInput,
   CreateBudgetInput,
   ListBudgetsInput,
@@ -40,6 +41,15 @@ export const budgetRouter = router({
       return await ctx.services.budget.getMonth({
         userId: ctx.session.user.id,
         month: input.month,
+      });
+    }),
+
+  categoryHistory: subscribedProcedure
+    .input(CategoryHistoryInput)
+    .query(async ({ input, ctx }) => {
+      return await ctx.services.budget.getCategoryHistory({
+        userId: ctx.session.user.id,
+        ...input,
       });
     }),
 

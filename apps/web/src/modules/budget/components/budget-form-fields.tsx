@@ -32,6 +32,7 @@ import {
   SelectValue,
 } from "@budget-manager/ui/components/select";
 import { useSelector } from "@tanstack/react-form";
+import { LimitSuggestion } from "./limit-suggestion";
 import type { UseBudgetFormReturnType } from "@budget-manager/client/react";
 import { MonthPicker } from "./month-picker";
 
@@ -61,6 +62,7 @@ export function BudgetFormFields({
     form.store,
     (state) => state.values.currencyCode,
   );
+  const categoryId = useSelector(form.store, (state) => state.values.categoryId);
   const recurrenceType = useSelector(
     form.store,
     (state) => state.values.recurrenceType,
@@ -193,6 +195,12 @@ export function BudgetFormFields({
                 aria-invalid={showErrors || undefined}
               />
               <FieldDescription>{t("budget.field.limitHint")}</FieldDescription>
+              <LimitSuggestion
+                categoryId={categoryId}
+                currencyCode={currencyCode}
+                amountCents={field.state.value}
+                onUse={field.handleChange}
+              />
               <FieldError errors={showErrors ? field.state.meta.errors : []} />
             </Field>
           );

@@ -4,13 +4,14 @@ import {
   RecurrenceType,
   type BudgetFormDto,
 } from "@budget-manager/schemas";
-import { monthDateRange, monthKeyOf } from "../../dates";
+import { monthDateRange, monthKeyOf, shiftMonthKey } from "../../dates";
 import { ConflictError, NotFoundError } from "../../errors";
 import {
   buildBudgetHistory,
   buildBudgetProgress,
   buildBudgetTotals,
 } from "./progress";
+import { buildCategoryHistory } from "./history";
 import type { BudgetFilters, BudgetRepository } from "./repository";
 import { budgetEndsOn, budgetMonths } from "./schedule";
 
@@ -243,6 +244,41 @@ export class BudgetService {
       rows,
       totals: buildBudgetTotals(rows),
     };
+  }
+
+  async getCategoryHistory({
+    userId,
+    categoryId,
+    before,
+    months,
+  }: {
+    userId: string;
+    categoryId: string;
+    before: string;
+    months: number;
+  }) {
+    const category = await this.repository.findCategoryById({
+      id: categoryId,
+      userId,
+    });
+
+    if (!category) {
+      throw new NotFoundError("error.notFound.category");
+    }
+
+    const window = Array.from({ length: months }, (_, index) =>
+      shiftMonthKey(before, index - months),
+    );
+    const first = window[0] ?? before;
+    const last = window.at(-1) ?? before;
+
+    const spend = await this.repository.getCategorySpendByMonth({
+      userId,
+      from: monthDateRange(first).from,
+      to: monthDateRange(last).to,
+    });
+
+    return buildCategoryHistory(window, categoryId, spend);
   }
 
   /**

@@ -14,6 +14,7 @@ import {
   type BudgetRow,
   budgetsQueryInput,
 } from "../budget";
+import { currentMonth } from "../month";
 import { api } from "../runtime";
 import { useApiMutation } from "../use-api-mutation";
 
@@ -115,5 +116,21 @@ export function useResetBudgetPeriodMutation() {
     mutationFn: api().budget.resetPeriod.mutationOptions().mutationFn,
     successMessage: t("budget.toast.periodReset"),
     invalidateQueries: budgetInvalidations(),
+  });
+}
+
+export function useCategoryHistoryQuery(
+  categoryId: string | null | undefined,
+  months: number,
+  before: string = currentMonth(),
+) {
+  return useQuery({
+    ...api().budget.categoryHistory.queryOptions({
+      categoryId: categoryId ?? "",
+      before,
+      months,
+    }),
+    enabled: Boolean(categoryId),
+    staleTime: 60_000,
   });
 }

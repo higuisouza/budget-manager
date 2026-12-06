@@ -46,3 +46,9 @@ export const ListBudgetsInput = z
   .prefault({});
 
 export type ListBudgetsDto = z.infer<typeof ListBudgetsInput>;
+
+export const CategoryHistoryInput = z.object({
+  categoryId: z.uuid(),
+  before: MonthKeySchema,
+  months: z.number().int().min(1).max(12).default(3),
+});

@@ -55,6 +55,7 @@ export function categoryInvalidations() {
     trpc.transaction.getById.queryFilter(),
     trpc.budget.getAll.queryFilter(),
     trpc.budget.getMonth.queryFilter(),
+    trpc.budget.categoryHistory.queryFilter(),
     trpc.budget.periods.queryFilter(),
     trpc.dashboard.getSummary.queryFilter(),
   ];
