@@ -1,6 +1,8 @@
 import { ref } from "@budget-manager/i18n";
 import {
   CategoryType,
+  MONTH_EXPENSE_KINDS,
+  MONTH_INCOME_KINDS,
   RecurrenceType,
   type BudgetFormDto,
 } from "@budget-manager/schemas";
@@ -276,6 +278,10 @@ export class BudgetService {
       userId,
       from: monthDateRange(first).from,
       to: monthDateRange(last).to,
+      kinds:
+        category.type === (CategoryType.INCOME as string)
+          ? MONTH_INCOME_KINDS
+          : MONTH_EXPENSE_KINDS,
     });
 
     return buildCategoryHistory(window, categoryId, spend);

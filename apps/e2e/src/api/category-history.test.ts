@@ -1,4 +1,9 @@
-import { TransactionStatus, WalletCurrency } from "@budget-manager/schemas";
+import {
+  CategoryType,
+  TransactionKind,
+  TransactionStatus,
+  WalletCurrency,
+} from "@budget-manager/schemas";
 import { beforeAll, describe, expect, test } from "bun:test";
 
 import { errorCodeOf, signUpClient } from "../support/api";
@@ -66,5 +71,31 @@ describe("budget.categoryHistory", () => {
         }),
       ),
     ).toBe("NOT_FOUND");
+  });
+
+  test("reads an income category's income", async () => {
+    const client = (await signUpClient()).client;
+    const checking = await client.wallet.create.mutate(wallet());
+    const salary = await client.category.create.mutate(
+      category({ name: "Salary", type: CategoryType.INCOME }),
+    );
+    await client.transaction.create.mutate(
+      transaction(checking.id, {
+        kind: TransactionKind.INCOME,
+        categoryId: salary.id,
+        amountCents: 50_000,
+        occurrenceDate: "2026-07-05",
+      }),
+    );
+
+    const history = await client.budget.categoryHistory.query({
+      categoryId: salary.id,
+      before: "2026-08",
+      months: 2,
+    });
+
+    expect(history.currencies).toEqual([
+      { currencyCode: "BRL", totals: [0, 50_000], averageCents: 25_000 },
+    ]);
   });
 });

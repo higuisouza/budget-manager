@@ -26,6 +26,7 @@ export function DetailSheet({
   amount,
   negative = false,
   children,
+  extra,
   actions,
 }: {
   open: boolean;
@@ -36,6 +37,7 @@ export function DetailSheet({
   amount?: string;
   negative?: boolean;
   children: ReactNode;
+  extra?: ReactNode;
   actions: ReactNode;
 }) {
   return (
@@ -59,6 +61,8 @@ export function DetailSheet({
         ) : null}
 
         <dl className="divide-y divide-border">{children}</dl>
+
+        {extra}
 
         <div className="flex flex-col gap-2">{actions}</div>
       </DialogContent>

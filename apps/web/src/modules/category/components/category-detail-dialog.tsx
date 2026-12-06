@@ -8,6 +8,7 @@ import { useState } from "react";
 
 import { ArchiveCategoryDialog } from "./archive-category-dialog";
 import { CategoryLabel } from "./category-dot";
+import { CategoryHistory } from "./category-history";
 import { EditCategoryDialog } from "./edit-category-dialog";
 import { MergeCategoryDialog } from "./merge-category-dialog";
 
@@ -45,6 +46,7 @@ export function CategoryDetailDialog({
         description={
           <CategoryLabel color={category.color} name={category.name} />
         }
+        extra={<CategoryHistory categoryId={category.id} color={category.color} />}
         actions={
           <>
             <ViewTransactionsLink search={{ category: category.id }} />

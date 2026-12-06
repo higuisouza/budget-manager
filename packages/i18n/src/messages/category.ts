@@ -1,6 +1,18 @@
 import type { MessageTable } from "./table";
 
 export const category = {
+  "category.history.title": {
+    en: "Last {months} months",
+    "pt-BR": "Últimos {months} meses",
+  },
+  "category.history.average": {
+    en: "Averages {amount} a month",
+    "pt-BR": "Média de {amount} por mês",
+  },
+  "category.history.empty": {
+    en: "Nothing recorded in this category recently.",
+    "pt-BR": "Nada registrado nesta categoria recentemente.",
+  },
   "category.merge.action": { en: "Merge into…", "pt-BR": "Mesclar em…" },
   "category.merge.title": {
     en: "Merge {name}",

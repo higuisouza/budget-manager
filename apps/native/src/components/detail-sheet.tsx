@@ -24,6 +24,7 @@ export function DetailSheet({
   amount,
   negative = false,
   children,
+  extra,
   actions,
 }: {
   open: boolean;
@@ -34,6 +35,7 @@ export function DetailSheet({
   amount?: string;
   negative?: boolean;
   children: React.ReactNode;
+  extra?: React.ReactNode;
   actions: React.ReactNode;
 }) {
   return (
@@ -54,6 +56,8 @@ export function DetailSheet({
       ) : null}
 
       <View>{children}</View>
+
+      {extra}
 
       <View style={{ gap: SPACING.sm }}>{actions}</View>
     </Sheet>
