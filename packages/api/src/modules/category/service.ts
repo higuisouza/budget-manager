@@ -216,4 +216,44 @@ export class CategoryService {
 
     return { id };
   }
+
+  async merge({
+    sourceId,
+    targetId,
+    userId,
+  }: {
+    sourceId: string;
+    targetId: string;
+    userId: string;
+  }) {
+    if (sourceId === targetId) {
+      throw new ConflictError("error.conflict.categoryMergeSelf");
+    }
+
+    const [source, target] = await Promise.all([
+      this.repository.findById({ id: sourceId, userId }),
+      this.repository.findById({ id: targetId, userId }),
+    ]);
+
+    if (!source || !target) {
+      throw new NotFoundError("error.notFound.category");
+    }
+
+    if (source.type !== target.type) {
+      throw new ConflictError("error.conflict.categoryMergeType");
+    }
+
+    const [sourceBudgets, targetBudgets] = await Promise.all([
+      this.repository.countBudgetRows({ id: sourceId }),
+      this.repository.countBudgetRows({ id: targetId }),
+    ]);
+
+    if (sourceBudgets > 0 && targetBudgets > 0) {
+      throw new ConflictError("error.conflict.categoryMergeBudgets");
+    }
+
+    const moved = await this.repository.merge({ sourceId, targetId, userId });
+
+    return { id: targetId, moved };
+  }
 }

@@ -9,8 +9,9 @@ import { ViewTransactionsButton } from "@/components/view-transactions-button";
 
 import { ArchiveCategorySheet } from "./archive-category-sheet";
 import { EditCategorySheet } from "./edit-category-sheet";
+import { MergeCategorySheet } from "./merge-category-sheet";
 
-type NestedSheet = "edit" | "archive" | null;
+type NestedSheet = "edit" | "merge" | "archive" | null;
 
 /**
  * What a category row opens. A category holds no figure of its own — it is a label
@@ -53,6 +54,11 @@ export function CategoryDetailSheet({
               onPress={() => setSheet("edit")}
             />
             <Button
+              variant="outline"
+              label={t("category.merge.action")}
+              onPress={() => setSheet("merge")}
+            />
+            <Button
               variant="destructive"
               label={t("common.archive")}
               onPress={() => setSheet("archive")}
@@ -67,6 +73,14 @@ export function CategoryDetailSheet({
 
       {sheet === "edit" && (
         <EditCategorySheet
+          key={category.id}
+          category={category}
+          open
+          onOpenChange={closeNested}
+        />
+      )}
+      {sheet === "merge" && (
+        <MergeCategorySheet
           key={category.id}
           category={category}
           open

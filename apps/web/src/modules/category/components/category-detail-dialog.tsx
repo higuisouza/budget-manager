@@ -9,8 +9,9 @@ import { useState } from "react";
 import { ArchiveCategoryDialog } from "./archive-category-dialog";
 import { CategoryLabel } from "./category-dot";
 import { EditCategoryDialog } from "./edit-category-dialog";
+import { MergeCategoryDialog } from "./merge-category-dialog";
 
-type NestedDialog = "edit" | "archive" | null;
+type NestedDialog = "edit" | "merge" | "archive" | null;
 
 /**
  * What a category row opens. A category holds no figure of its own — it is a
@@ -50,6 +51,9 @@ export function CategoryDetailDialog({
             <Button variant="outline" onClick={() => setDialog("edit")}>
               {t("common.edit")}
             </Button>
+            <Button variant="outline" onClick={() => setDialog("merge")}>
+              {t("category.merge.action")}
+            </Button>
             <Button variant="destructive" onClick={() => setDialog("archive")}>
               {t("common.archive")}
             </Button>
@@ -63,6 +67,14 @@ export function CategoryDetailDialog({
 
       {dialog === "edit" && (
         <EditCategoryDialog
+          key={category.id}
+          category={category}
+          open
+          onOpenChange={closeNested}
+        />
+      )}
+      {dialog === "merge" && (
+        <MergeCategoryDialog
           key={category.id}
           category={category}
           open

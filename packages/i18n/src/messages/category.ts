@@ -1,6 +1,30 @@
 import type { MessageTable } from "./table";
 
 export const category = {
+  "category.merge.action": { en: "Merge into…", "pt-BR": "Mesclar em…" },
+  "category.merge.title": {
+    en: "Merge {name}",
+    "pt-BR": "Mesclar {name}",
+  },
+  "category.merge.description": {
+    en: "Every transaction, series and budget in {name} moves to the category you pick, and {name} is deleted. This cannot be undone.",
+    "pt-BR": "Todas as transações, séries e orçamentos de {name} passam para a categoria escolhida, e {name} é excluída. Isso não pode ser desfeito.",
+  },
+  "category.merge.target": { en: "Merge into", "pt-BR": "Mesclar em" },
+  "category.merge.selectTarget": {
+    en: "Select a category",
+    "pt-BR": "Selecione uma categoria",
+  },
+  "category.merge.submit": { en: "Merge", "pt-BR": "Mesclar" },
+  "category.merge.submitting": { en: "Merging…", "pt-BR": "Mesclando…" },
+  "category.merge.empty": {
+    en: "There is no other category of this type to merge into.",
+    "pt-BR": "Não há outra categoria deste tipo para mesclar.",
+  },
+  "category.toast.merged": {
+    en: "Categories merged",
+    "pt-BR": "Categorias mescladas",
+  },
   "category.title": { en: "Categories", "pt-BR": "Categorias" },
   "category.caption": { en: "Your categories", "pt-BR": "Suas categorias" },
   "category.loading": {

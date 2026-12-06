@@ -298,6 +298,65 @@ export class CategoryRepository {
     return occurrences + templates + budgetRules + periods;
   }
 
+  async countBudgetRows({ id }: { id: string }) {
+    const [budgetRules, periods] = await Promise.all([
+      this.db.$count(budgets, eq(budgets.categoryId, id)),
+      this.db.$count(budgetPeriods, eq(budgetPeriods.categoryId, id)),
+    ]);
+
+    return budgetRules + periods;
+  }
+
+  async merge({
+    sourceId,
+    targetId,
+    userId,
+  }: {
+    sourceId: string;
+    targetId: string;
+    userId: string;
+  }) {
+    return this.db.transaction(async (tx) => {
+      const moved = await tx
+        .update(transactionOccurrences)
+        .set({ categoryId: targetId, updatedAt: new Date() })
+        .where(
+          and(
+            eq(transactionOccurrences.categoryId, sourceId),
+            eq(transactionOccurrences.userId, userId),
+          ),
+        )
+        .returning({ id: transactionOccurrences.id });
+      await tx
+        .update(transactionTemplates)
+        .set({ categoryId: targetId })
+        .where(
+          and(
+            eq(transactionTemplates.categoryId, sourceId),
+            eq(transactionTemplates.userId, userId),
+          ),
+        );
+      await tx
+        .update(budgets)
+        .set({ categoryId: targetId })
+        .where(and(eq(budgets.categoryId, sourceId), eq(budgets.userId, userId)));
+      await tx
+        .update(budgetPeriods)
+        .set({ categoryId: targetId })
+        .where(
+          and(
+            eq(budgetPeriods.categoryId, sourceId),
+            eq(budgetPeriods.userId, userId),
+          ),
+        );
+      await tx
+        .delete(categories)
+        .where(and(eq(categories.id, sourceId), eq(categories.userId, userId)));
+
+      return moved.length;
+    });
+  }
+
   async delete({ id, userId }: { id: string; userId: string }) {
     const rows = await this.db
       .delete(categories)

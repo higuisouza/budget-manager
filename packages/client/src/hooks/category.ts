@@ -99,3 +99,19 @@ export function useDeleteCategoryMutation() {
     invalidateQueries: categoryInvalidations(),
   });
 }
+
+export function useMergeCategoryMutation() {
+  return useApiMutation<
+    { id: string; moved: number },
+    { sourceId: string; targetId: string }
+  >({
+    mutationFn: api().category.merge.mutationOptions().mutationFn,
+    successMessage: t("category.toast.merged"),
+    invalidateQueries: [
+      ...categoryInvalidations(),
+      api().transaction.summary.queryFilter(),
+      api().recurring.getAll.queryFilter(),
+      api().recurring.getById.queryFilter(),
+    ],
+  });
+}
