@@ -16,6 +16,7 @@ import { MarkPastDuePaidButton } from "../components/mark-past-due-paid-button";
 import { TransactionPeriodFilter } from "../components/transaction-period-filter";
 import { TransactionFilters } from "../components/transaction-list/transaction-filters";
 import { TransactionRows } from "../components/transaction-list/transaction-rows";
+import { BulkActionsBar } from "../components/transaction-list/bulk-actions-bar";
 import { TransactionSummary } from "../components/transaction-list/transaction-summary";
 import { useTransactionSummaryQuery } from "@budget-manager/client/react";
 import { useTransactionsQuery } from "@budget-manager/client/react";
@@ -34,9 +35,22 @@ import { TransactionDetailDialog } from "../components/transaction-detail-dialog
 
 const route = getRouteApi("/_auth/transaction/");
 
+function toggle(set: ReadonlySet<string>, id: string) {
+  const next = new Set(set);
+
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+
+  return next;
+}
+
 export default function ListTransactionsPage() {
   const t = useTranslate();
   const [selected, setSelected] = useState<TransactionRow | null>(null);
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const preferredCurrency: string = usePreferredCurrency();
   const search = route.useSearch();
   const navigate = route.useNavigate();
@@ -63,6 +77,7 @@ export default function ListTransactionsPage() {
   const commit = useCallback(
     (next: TransactionFiltersState, nextPage: number, replace: boolean) => {
       const nextSearch = searchFromFilters(next, nextPage);
+      setSelectedIds(new Set());
       setState({
         filters: next,
         page: nextPage,
@@ -129,7 +144,33 @@ export default function ListTransactionsPage() {
         </Empty>
       ) : (
         <>
-          <MarkPastDuePaidButton rows={data.rows} />
+          {selecting ? (
+            <BulkActionsBar
+              selectedIds={selectedIds}
+              pageIds={data.rows.map((row) => row.id)}
+              onSelectAll={() =>
+                setSelectedIds(new Set(data.rows.map((row) => row.id)))
+              }
+              onClear={() => setSelectedIds(new Set())}
+              onDone={() => {
+                setSelecting(false);
+                setSelectedIds(new Set());
+              }}
+            />
+          ) : (
+            <div className="mb-3 flex flex-wrap justify-end gap-2">
+              <MarkPastDuePaidButton rows={data.rows} />
+              {data.rows.length > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelecting(true)}
+                >
+                  {t("transaction.bulk.start")}
+                </Button>
+              )}
+            </div>
+          )}
           {data.rows.length === 0 ? (
             <Empty>
               <EmptyHeader>
@@ -146,7 +187,13 @@ export default function ListTransactionsPage() {
               </EmptyHeader>
             </Empty>
           ) : (
-            <TransactionRows transactions={data.rows} onSelect={setSelected} />
+            <TransactionRows
+              transactions={data.rows}
+              selectedIds={selecting ? selectedIds : undefined}
+              onSelect={(row) =>
+                selecting ? setSelectedIds(toggle(selectedIds, row.id)) : setSelected(row)
+              }
+            />
           )}
           {summary.data ? (
             <TransactionSummary

@@ -8,6 +8,7 @@ import {
   ListTransactionsInput,
   TransactionIdInput,
   TransactionIdsInput,
+  SetTransactionsCategoryInput,
   TransactionSuggestionsInput,
   TransactionSummaryInput,
   TransferGroupIdInput,
@@ -193,6 +194,24 @@ export const transactionRouter = router({
     .mutation(async ({ input, ctx }) => {
       return await ctx.services.transaction.markPaidMany({
         ids: input.ids,
+        userId: ctx.session.user.id,
+      });
+    }),
+
+  deleteMany: subscribedProcedure
+    .input(TransactionIdsInput)
+    .mutation(async ({ input, ctx }) => {
+      return await ctx.services.transaction.deleteMany({
+        ids: input.ids,
+        userId: ctx.session.user.id,
+      });
+    }),
+
+  setCategoryMany: subscribedProcedure
+    .input(SetTransactionsCategoryInput)
+    .mutation(async ({ input, ctx }) => {
+      return await ctx.services.transaction.setCategoryMany({
+        ...input,
         userId: ctx.session.user.id,
       });
     }),

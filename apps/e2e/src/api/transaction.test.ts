@@ -450,3 +450,64 @@ describe("transaction", () => {
     expect(rows.some((r) => r.id === created.id)).toBe(false);
   });
 });
+
+describe("bulk actions", () => {
+  test("setCategoryMany updates rows that fit and skips the rest", async () => {
+    const client = (await signUpClient()).client;
+    const basics = await seedBasics(client);
+    const expense = await client.transaction.create.mutate(
+      transaction(basics.checking.id),
+    );
+    const income = await client.transaction.create.mutate(
+      transaction(basics.checking.id, { kind: TransactionKind.INCOME }),
+    );
+
+    const result = await client.transaction.setCategoryMany.mutate({
+      ids: [expense.id, income.id],
+      categoryId: basics.groceries.id,
+    });
+
+    expect(result).toEqual({ count: 1, skipped: 1 });
+    const rows = await listTransactions(client, {});
+    expect(rows.find((r) => r.id === expense.id)?.categoryId).toBe(
+      basics.groceries.id,
+    );
+    expect(rows.find((r) => r.id === income.id)?.categoryId).toBeNull();
+
+    const stranger = (await signUpClient()).client;
+    expect(
+      await errorCodeOf(
+        stranger.transaction.setCategoryMany.mutate({
+          ids: [expense.id],
+          categoryId: basics.groceries.id,
+        }),
+      ),
+    ).toBe("NOT_FOUND");
+  });
+
+  test("deleteMany removes a transfer once and ignores other users' rows", async () => {
+    const client = (await signUpClient()).client;
+    const basics = await seedBasics(client);
+    const expense = await client.transaction.create.mutate(
+      transaction(basics.checking.id),
+    );
+    await client.transaction.createTransfer.mutate(
+      transfer(basics.checking.id, basics.savings.id),
+    );
+    const legs = (await listTransactions(client, {})).filter(
+      (r) => r.transferGroupId,
+    );
+
+    const stranger = (await signUpClient()).client;
+    expect(
+      await stranger.transaction.deleteMany.mutate({ ids: [expense.id] }),
+    ).toEqual({ count: 0 });
+
+    const result = await client.transaction.deleteMany.mutate({
+      ids: [expense.id, ...legs.map((leg) => leg.id)],
+    });
+
+    expect(result).toEqual({ count: 2 });
+    expect(await listTransactions(client, {})).toEqual([]);
+  });
+});
