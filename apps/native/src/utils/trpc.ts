@@ -41,6 +41,8 @@ const { trpc, queryClient, trpcClient } = createClientRuntime({
   auth: {
     updateUser: (values) => authClient.updateUser(values),
     changePassword: (values) => authClient.changePassword(values),
+    refreshSession: () =>
+      authClient.getSession({ query: { disableCookieCache: true } }),
     // No session cache to drop: better-auth's own store is what the app reads.
   },
 });

@@ -286,6 +286,18 @@ cache and navigates to `/onboarding`. Native does the same in a bottom sheet, th
 clears the widget snapshot. `apps/e2e/src/api/account.test.ts` pins that nothing is left
 behind and that other accounts are untouched.
 
+**The session is read from a signed cookie for up to five minutes** (`session.cookieCache` in
+`packages/auth`), so neither `get-session` nor a tRPC request's `createContext` touches the
+database for it. Every write better-auth makes itself (`updateUser`, sign-in, sign-out) re-signs
+that cookie, and its fresh-session routes (password change) bypass it. The one `user` write that
+does *not* go through better-auth is `account.reset`, which is why `useResetAccountMutation` calls
+`AuthActions.refreshSession` (`getSession` with `disableCookieCache`) before it reports success —
+without it the gate would read `onboardingCompleted: true` off the cookie for five minutes. A new
+server-side write to `user` needs the same. The cost is that revoking a session elsewhere takes
+up to that long to reach a device. `apps/e2e`'s `signUpClient` keeps only the session token, not
+the cached `session_data` cookie, because it replays one fixed cookie across writes it never
+re-reads the `Set-Cookie` of.
+
 Every mutation on that screen goes through `runAuthAction` (`@budget-manager/client`),
 which turns better-auth's `{ data, error }` into a thrown `AuthActionError` so the shared
 `MutationCache` toast fires; `getErrorMessage` special-cases it to surface the library's own

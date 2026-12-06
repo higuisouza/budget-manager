@@ -37,6 +37,8 @@ const NATIVE_SCHEME = "kivo://";
  */
 const EXPO_GO_SCHEME = "exp://";
 
+const SESSION_COOKIE_CACHE_SECONDS = 5 * 60;
+
 function trustedOrigins() {
   const base = [env.CORS_ORIGIN, NATIVE_SCHEME, ...env.EXTRA_TRUSTED_ORIGINS];
 
@@ -61,6 +63,12 @@ export function createAuth(db: Db = sharedDb) {
     baseURL: env.BETTER_AUTH_URL,
     user: {
       additionalFields: USER_ADDITIONAL_FIELDS,
+    },
+    session: {
+      cookieCache: {
+        enabled: true,
+        maxAge: SESSION_COOKIE_CACHE_SECONDS,
+      },
     },
     // No `user.create` hook seeding categories any more: the default set is
     // written by `category.ensureDefaults` when onboarding saves the language,

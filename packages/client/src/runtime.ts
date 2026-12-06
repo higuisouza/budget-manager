@@ -74,6 +74,11 @@ export type AuthActions = {
    * has none to drop.
    */
   onSessionChanged?: () => void;
+  /**
+   * Re-reads the session past better-auth's signed cookie cache, so a `user` write made
+   * outside better-auth (the account reset) reaches the cookie the next read trusts.
+   */
+  refreshSession: () => Promise<unknown>;
 };
 
 /**

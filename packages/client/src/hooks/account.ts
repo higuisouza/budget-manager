@@ -13,7 +13,10 @@ export function useResetAccountMutation() {
   });
 
   return useApiMutation<void, void>({
-    mutationFn: () => reset.mutateAsync(),
+    mutationFn: async () => {
+      await reset.mutateAsync();
+      await auth.refreshSession();
+    },
     successMessage: t("settings.reset.done"),
     onSuccess: () => {
       auth.onSessionChanged?.();
