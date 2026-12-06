@@ -31,6 +31,12 @@ describe("parseTransactionSearch", () => {
     });
   });
 
+  test("only keeps a newest-first order", () => {
+    expect(parseTransactionSearch({ order: "desc" })).toEqual({ order: "desc" });
+    expect(parseTransactionSearch({ order: "asc" })).toEqual({});
+    expect(parseTransactionSearch({ order: "random" })).toEqual({});
+  });
+
   test("drops a half or reversed range and a first page", () => {
     expect(parseTransactionSearch({ from: "2026-07-01" })).toEqual({});
     expect(
@@ -59,6 +65,7 @@ describe("filters round trip", () => {
       status: TransactionStatus.WAITING_PAYMENT,
       dateFrom: "2026-06-01",
       dateTo: "2026-06-30",
+      order: "desc" as const,
     };
     const search = searchFromFilters(filters, 2, today);
 
@@ -67,6 +74,7 @@ describe("filters round trip", () => {
       status: TransactionStatus.WAITING_PAYMENT,
       from: "2026-06-01",
       to: "2026-06-30",
+      order: "desc",
       page: 2,
     });
     expect(filtersFromSearch(parseTransactionSearch(search), today)).toEqual(

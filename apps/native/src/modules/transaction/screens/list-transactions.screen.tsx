@@ -14,10 +14,13 @@ import {
   useTransactionSummaryQuery,
 } from "@budget-manager/client/react";
 import { useTranslate } from "@budget-manager/i18n/react";
+import { Feather } from "@expo/vector-icons";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
+import { View } from "react-native";
 
 import { ListError, ListLoading } from "@/components/list-state";
+import { Button } from "@/components/ui/button";
 import { Empty } from "@/components/ui/empty";
 import { Pagination } from "@/components/ui/pagination";
 import { Screen } from "@/components/ui/screen";
@@ -30,9 +33,11 @@ import { TransactionDetailSheet } from "@/modules/transaction/components/transac
 import { TransactionFilters } from "@/modules/transaction/components/transaction-list/transaction-filters";
 import { TransactionRows } from "@/modules/transaction/components/transaction-list/transaction-rows";
 import { TransactionSummary } from "@/modules/transaction/components/transaction-list/transaction-summary";
+import { useColors } from "@/theme/theme-provider";
 
 export function ListTransactionsScreen() {
   const t = useTranslate();
+  const colors = useColors();
   const [selected, setSelected] = useState<TransactionRow | null>(null);
   const [syncOpen, setSyncOpen] = useState(false);
   const queued = useQueuedRows();
@@ -97,6 +102,30 @@ export function ListTransactionsScreen() {
         />
       ) : (
         <>
+          <View style={{ flexDirection: "row", justifyContent: "flex-end" }}>
+            <Button
+              variant="ghost"
+              size="sm"
+              label={
+                filters.order === "desc"
+                  ? t("transaction.order.newest")
+                  : t("transaction.order.oldest")
+              }
+              leading={
+                <Feather
+                  name={filters.order === "desc" ? "arrow-down" : "arrow-up"}
+                  size={16}
+                  color={colors.foreground}
+                />
+              }
+              onPress={() =>
+                setFilters({
+                  ...filters,
+                  order: filters.order === "desc" ? "asc" : "desc",
+                })
+              }
+            />
+          </View>
           <MarkPastDuePaidButton rows={data.rows} />
           <TransactionRows transactions={data.rows} onSelect={setSelected} />
 

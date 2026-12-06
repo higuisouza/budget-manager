@@ -379,6 +379,14 @@ export const transaction = {
     "pt-BR": "Transação excluída com sucesso",
   },
   "transaction.bulk.start": { en: "Select", "pt-BR": "Selecionar" },
+  "transaction.order.oldest": {
+    en: "Oldest first",
+    "pt-BR": "Mais antigas primeiro",
+  },
+  "transaction.order.newest": {
+    en: "Newest first",
+    "pt-BR": "Mais recentes primeiro",
+  },
   "transaction.bulk.toolbar": {
     en: "Selected transactions",
     "pt-BR": "Transações selecionadas",

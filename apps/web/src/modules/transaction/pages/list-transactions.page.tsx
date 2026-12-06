@@ -28,6 +28,7 @@ import {
   type TransactionFiltersState,
   type TransactionRow,
 } from "@budget-manager/client";
+import { ArrowDownIcon, ArrowUpIcon } from "@phosphor-icons/react";
 import { useCallback, useState } from "react";
 import { getRouteApi } from "@tanstack/react-router";
 import { PageHeader } from "@/components/page-header";
@@ -159,6 +160,25 @@ export default function ListTransactionsPage() {
             />
           ) : (
             <div className="mb-3 flex flex-wrap justify-end gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() =>
+                  setFilters({
+                    ...filters,
+                    order: filters.order === "desc" ? "asc" : "desc",
+                  })
+                }
+              >
+                {filters.order === "desc" ? (
+                  <ArrowDownIcon aria-hidden className="size-4" />
+                ) : (
+                  <ArrowUpIcon aria-hidden className="size-4" />
+                )}
+                {filters.order === "desc"
+                  ? t("transaction.order.newest")
+                  : t("transaction.order.oldest")}
+              </Button>
               <MarkPastDuePaidButton rows={data.rows} />
               {data.rows.length > 0 && (
                 <Button

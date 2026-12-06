@@ -97,7 +97,10 @@ export type TransactionFiltersState = {
   status: TransactionStatus | typeof TRANSACTION_FILTER_ALL;
   dateFrom: string;
   dateTo: string;
+  order: TransactionOrder;
 };
+
+export type TransactionOrder = "asc" | "desc";
 
 /**
  * The list is always scoped to a date range, so the unset state is the current
@@ -118,7 +121,14 @@ export function defaultTransactionFilters(
     status: TRANSACTION_FILTER_ALL,
     dateFrom: from,
     dateTo: to,
+    order: "asc",
   };
+}
+
+export function clearedTransactionFilters(
+  filters: TransactionFiltersState,
+): TransactionFiltersState {
+  return { ...defaultTransactionFilters(), order: filters.order };
 }
 
 export function isTransactionFiltered(filters: TransactionFiltersState) {
@@ -151,6 +161,7 @@ export type TransactionFiltersInput = {
 export type TransactionsQueryInput = TransactionFiltersInput & {
   limit: number;
   offset: number;
+  order: TransactionOrder;
 };
 
 /**
@@ -219,6 +230,7 @@ export function transactionsQueryInput(
     ...transactionFiltersInput(filters),
     limit: PAGE_SIZE,
     offset: toOffset(page),
+    order: filters?.order ?? "asc",
   };
 }
 

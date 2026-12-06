@@ -18,6 +18,7 @@ import {
   transactionSummaryQueryInput,
   transactionsQueryInput,
   walletAccountValue,
+  clearedTransactionFilters,
 } from "./transaction";
 
 const DEFAULT_FILTERS = defaultTransactionFilters();
@@ -27,6 +28,7 @@ const CURRENT_MONTH = currentMonthRange();
 const FIRST_PAGE = {
   limit: PAGE_SIZE,
   offset: 0,
+  order: "asc" as const,
   dateFrom: CURRENT_MONTH.from,
   dateTo: CURRENT_MONTH.to,
 };
@@ -143,6 +145,23 @@ describe("transactionsQueryInput", () => {
     });
   });
 
+  test("asks for newest first when the state says so, and keeps it off the totals", () => {
+    const filters = { ...DEFAULT_FILTERS, order: "desc" as const };
+
+    expect(transactionsQueryInput(filters).order).toBe("desc");
+    expect(transactionSummaryQueryInput(filters)).not.toHaveProperty("order");
+  });
+
+  test("clearing keeps the order", () => {
+    const cleared = clearedTransactionFilters({
+      ...DEFAULT_FILTERS,
+      search: "rent",
+      order: "desc",
+    });
+
+    expect(cleared).toEqual({ ...DEFAULT_FILTERS, order: "desc" });
+  });
+
   test("translates the page number into an offset", () => {
     expect(transactionsQueryInput(DEFAULT_FILTERS, 1).offset).toBe(0);
     expect(transactionsQueryInput(DEFAULT_FILTERS, 2).offset).toBe(PAGE_SIZE);
@@ -179,7 +198,7 @@ describe("transactionSummaryQueryInput", () => {
     );
   });
 
-  test("is the list input minus limit and offset, so paging never refetches it", () => {
+  test("is the list input minus limit, offset and order, so paging never refetches it", () => {
     const filters: TransactionFiltersState = {
       ...DEFAULT_FILTERS,
       search: "coffee",
@@ -187,8 +206,12 @@ describe("transactionSummaryQueryInput", () => {
       accountId: walletAccountValue(WALLET_ID),
     };
 
-    const { limit: _limit, offset: _offset, ...listInput } =
-      transactionsQueryInput(filters, 3);
+    const {
+      limit: _limit,
+      offset: _offset,
+      order: _order,
+      ...listInput
+    } = transactionsQueryInput(filters, 3);
 
     expect(transactionSummaryQueryInput(filters)).toEqual(listInput);
   });

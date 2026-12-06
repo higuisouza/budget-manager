@@ -15,7 +15,7 @@ import {
 } from "@budget-manager/schemas";
 import {
   cardAccountValue,
-  defaultTransactionFilters,
+  clearedTransactionFilters,
   isTransactionFiltered,
   TRANSACTION_FILTER_ALL,
   walletAccountValue,
@@ -95,7 +95,7 @@ export function TransactionFilters({
   return (
     <FilterBar
       isFiltered={isTransactionFiltered(filters)}
-      onClear={() => onFiltersChange(defaultTransactionFilters())}
+      onClear={() => onFiltersChange(clearedTransactionFilters(filters))}
     >
       <FilterSearch
         id="transaction-description-filter"

@@ -908,6 +908,13 @@ with `asc(id)` breaking ties, which is what keeps a page boundary from repeating
 row). The consequence worth knowing: in a month with more than `PAGE_SIZE` rows, what was just
 recorded is on the *last* page, not the first.
 
+A reader can flip that with the `Oldest first` / `Newest first` toggle above the rows (both apps).
+The order rides in `TransactionFiltersState.order` and the URL (`order=desc`, only when not the
+default) and reaches `getAll`'s `order`; it is deliberately **not** a filter — `isTransactionFiltered`
+ignores it, `clearedTransactionFilters` keeps it, and the summary input never carries it, so flipping
+it refetches the rows but not the totals. The CSV export pages through the same input, so it follows
+the order on screen.
+
 **The bar has no visible labels; each control names its own column.** A `FilterSelect` trigger
 reads as the column name (`Category`) while that column is unfiltered and switches to the
 chosen row's label (`Uncategorized`) once it is not — `SelectValue` takes a formatter function

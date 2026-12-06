@@ -19,6 +19,7 @@ export type TransactionSearch = {
   status?: TransactionStatus;
   from?: string;
   to?: string;
+  order?: "desc";
   page?: number;
 };
 
@@ -62,6 +63,7 @@ export function parseTransactionSearch(
     search.to = to;
   }
 
+  if (raw.order === "desc") search.order = "desc";
   if (Number.isInteger(page) && page > 1) search.page = page;
 
   return search;
@@ -82,6 +84,7 @@ export function filtersFromSearch(
     status: search.status ?? defaults.status,
     dateFrom: search.from ?? defaults.dateFrom,
     dateTo: search.to ?? defaults.dateTo,
+    order: search.order ?? defaults.order,
   };
 }
 
@@ -114,6 +117,7 @@ export function searchFromFilters(
     search.to = filters.dateTo;
   }
 
+  if (filters.order === "desc") search.order = "desc";
   if (page > 1) search.page = page;
 
   return search;
