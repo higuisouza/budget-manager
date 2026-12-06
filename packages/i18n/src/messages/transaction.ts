@@ -378,6 +378,55 @@ export const transaction = {
     en: "Transaction deleted successfully",
     "pt-BR": "Transação excluída com sucesso",
   },
+  "transaction.bulk.start": { en: "Select", "pt-BR": "Selecionar" },
+  "transaction.bulk.toolbar": {
+    en: "Selected transactions",
+    "pt-BR": "Transações selecionadas",
+  },
+  "transaction.bulk.select": {
+    en: "Select {name}",
+    "pt-BR": "Selecionar {name}",
+  },
+  "transaction.bulk.count": {
+    en: "{count} selected",
+    "pt-BR": "{count} selecionadas",
+  },
+  "transaction.bulk.selectAll": {
+    en: "Select all on page",
+    "pt-BR": "Selecionar todas da página",
+  },
+  "transaction.bulk.clear": {
+    en: "Clear selection",
+    "pt-BR": "Limpar seleção",
+  },
+  "transaction.bulk.setCategory": {
+    en: "Set category",
+    "pt-BR": "Definir categoria",
+  },
+  "transaction.bulk.categoryDescription": {
+    en: "Applies to the {count} selected transactions. Rows whose kind does not fit the category, like transfers, are left as they are.",
+    "pt-BR": "Aplica-se às {count} transações selecionadas. Linhas cujo tipo não combina com a categoria, como transferências, ficam como estão.",
+  },
+  "transaction.bulk.deleteTitle": {
+    en: "Delete {count} transactions?",
+    "pt-BR": "Excluir {count} transações?",
+  },
+  "transaction.bulk.deleteDescription": {
+    en: "This cannot be undone. A selected transfer is deleted with both of its legs.",
+    "pt-BR": "Isso não pode ser desfeito. Uma transferência selecionada é excluída com as duas pontas.",
+  },
+  "transaction.bulk.toast.deleted": {
+    en: "Transactions deleted",
+    "pt-BR": "Transações excluídas",
+  },
+  "transaction.bulk.toast.categorized": {
+    en: "{count} transactions updated",
+    "pt-BR": "{count} transações atualizadas",
+  },
+  "transaction.bulk.toast.categorizedSkipped": {
+    en: "{count} transactions updated, {skipped} left as they were",
+    "pt-BR": "{count} transações atualizadas, {skipped} ficaram como estavam",
+  },
   "transaction.bulkPaid.trigger": {
     en: "Mark {count} past due as paid",
     "pt-BR": "Marcar {count} vencidas como pagas",

@@ -45,6 +45,7 @@ export function RecordRow({
   trailing,
   label,
   onSelect,
+  selected,
 }: {
   glyph?: ReactNode;
   /** The record's name. Always the first cell an assertion reads. */
@@ -62,6 +63,7 @@ export function RecordRow({
   label: string;
   /** Omitted where the record has nowhere to open — the row then reads as plain. */
   onSelect?: () => void;
+  selected?: boolean;
 }) {
   const parts = (meta ?? []).filter(Boolean);
   // The control is inside the <li> rather than being it: the row opens the
@@ -71,6 +73,7 @@ export function RecordRow({
         role: "button" as const,
         tabIndex: 0,
         "aria-label": label,
+        "aria-pressed": selected,
         onClick: onSelect,
         onKeyDown: (event: React.KeyboardEvent) => {
           if (event.key !== "Enter" && event.key !== " ") return;
@@ -86,6 +89,8 @@ export function RecordRow({
       <div
         {...interactive}
         className={`flex flex-row items-center gap-3 rounded-lg px-3 py-3 sm:gap-4 sm:px-4 ${
+          selected ? "bg-accent " : ""
+        }${
           onSelect
             ? "cursor-pointer transition-colors outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
             : ""

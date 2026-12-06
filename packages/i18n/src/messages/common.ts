@@ -3,6 +3,7 @@ import type { MessageTable } from "./table";
 export const common = {
   "common.cancel": { en: "Cancel", "pt-BR": "Cancelar" },
   "common.save": { en: "Save", "pt-BR": "Salvar" },
+  "common.done": { en: "Done", "pt-BR": "Concluir" },
   "common.saveChanges": { en: "Save changes", "pt-BR": "Salvar alterações" },
   "common.saving": { en: "Saving…", "pt-BR": "Salvando…" },
   "common.creating": { en: "Creating…", "pt-BR": "Criando…" },

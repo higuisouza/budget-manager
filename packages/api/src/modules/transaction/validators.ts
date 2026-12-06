@@ -30,6 +30,10 @@ export const TransactionIdsInput = z.object({
   ids: z.array(z.uuid()).min(1).max(100),
 });
 
+export const SetTransactionsCategoryInput = TransactionIdsInput.extend({
+  categoryId: z.uuid().nullable(),
+});
+
 export const ImportTransactionsInput = ImportTransactionsSchema;
 
 export const CreateTransferInput = TransferFormFieldsSchema.extend(

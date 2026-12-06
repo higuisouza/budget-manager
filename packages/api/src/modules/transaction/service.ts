@@ -19,6 +19,19 @@ import type { TransactionFilters, TransactionRepository } from "./repository";
 import { buildTransactionSummary } from "./summary";
 import { buildSuggestions } from "./suggestions";
 
+function categoryTypeForKind(kind: TransactionKind): CategoryType | null {
+  if (kind === TransactionKind.INCOME) return CategoryType.INCOME;
+
+  if (
+    kind === TransactionKind.EXPENSE ||
+    kind === TransactionKind.CREDIT_CARD_PURCHASE
+  ) {
+    return CategoryType.EXPENSE;
+  }
+
+  return null;
+}
+
 const SUGGESTION_LIMIT = 5;
 const SUGGESTION_SCAN_LIMIT = 200;
 
@@ -728,6 +741,67 @@ export class TransactionService {
     }
 
     return { count };
+  }
+
+  async deleteMany({ ids, userId }: { ids: string[]; userId: string }) {
+    const groups = new Set<string>();
+    let count = 0;
+
+    for (const id of new Set(ids)) {
+      const existing = await this.repository.findById({ id, userId });
+
+      if (!existing) continue;
+
+      if (existing.transferGroupId) {
+        if (groups.has(existing.transferGroupId)) continue;
+        groups.add(existing.transferGroupId);
+      }
+
+      await this.delete({ id, userId });
+      count += 1;
+    }
+
+    return { count };
+  }
+
+  async setCategoryMany({
+    ids,
+    userId,
+    categoryId,
+  }: {
+    ids: string[];
+    userId: string;
+    categoryId: string | null;
+  }) {
+    let categoryType: CategoryType | null = null;
+
+    if (categoryId) {
+      const category = await this.repository.findCategoryById({
+        id: categoryId,
+        userId,
+      });
+
+      if (!category) {
+        throw new NotFoundError("error.notFound.category");
+      }
+
+      categoryType = category.type;
+    }
+
+    const unique = new Set(ids);
+    let count = 0;
+
+    for (const id of unique) {
+      const existing = await this.repository.findById({ id, userId });
+      const expected = existing ? categoryTypeForKind(existing.kind) : null;
+
+      if (!expected || (categoryType && categoryType !== expected)) continue;
+
+      await this.repository.update({ id, userId, patch: { categoryId } });
+      count += 1;
+    }
+
+    return { count, skipped: unique.size - count };
   }
 
   async delete({ id, userId }: { id: string; userId: string }) {

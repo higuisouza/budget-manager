@@ -276,6 +276,24 @@ export function useMarkTransactionsPaidMutation() {
   });
 }
 
+export function useDeleteTransactionsMutation() {
+  return useApiMutation<{ count: number }, { ids: string[] }>({
+    mutationFn: api().transaction.deleteMany.mutationOptions().mutationFn,
+    successMessage: t("transaction.bulk.toast.deleted"),
+    invalidateQueries: transactionInvalidations(),
+  });
+}
+
+export function useSetTransactionsCategoryMutation() {
+  return useApiMutation<
+    { count: number; skipped: number },
+    { ids: string[]; categoryId: string | null }
+  >({
+    mutationFn: api().transaction.setCategoryMany.mutationOptions().mutationFn,
+    invalidateQueries: transactionInvalidations(),
+  });
+}
+
 export function useDeleteTransactionMutation() {
   return useApiMutation<unknown, DeleteTransactionDto>({
     mutationFn: api().transaction.delete.mutationOptions().mutationFn,

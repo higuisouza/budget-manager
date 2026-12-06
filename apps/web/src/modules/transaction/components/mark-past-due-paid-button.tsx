@@ -27,7 +27,7 @@ export function MarkPastDuePaidButton({ rows }: { rows: TransactionRow[] }) {
   if (ids.length === 0) return null;
 
   return (
-    <div className="mb-3 flex justify-end">
+    <>
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         {t("transaction.bulkPaid.trigger", { count: ids.length })}
       </Button>
@@ -52,6 +52,6 @@ export function MarkPastDuePaidButton({ rows }: { rows: TransactionRow[] }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </div>
+    </>
   );
 }

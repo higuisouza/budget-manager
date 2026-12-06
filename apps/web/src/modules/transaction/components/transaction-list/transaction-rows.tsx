@@ -21,6 +21,7 @@ import {
   ArrowsLeftRightIcon,
   ArrowUpIcon,
   BankIcon,
+  CheckIcon,
   CreditCardIcon,
   type Icon as PhosphorIcon,
 } from "@phosphor-icons/react";
@@ -60,9 +61,11 @@ const STATUS_TONE = {
 export function TransactionRows({
   transactions,
   onSelect,
+  selectedIds,
 }: {
   transactions: TransactionRow[];
   onSelect: (transaction: TransactionRow) => void;
+  selectedIds?: ReadonlySet<string>;
 }) {
   const { t, formatDateString } = useI18n();
   const labels = useEnumLabels();
@@ -101,15 +104,31 @@ export function TransactionRows({
                 transaction.kind,
               );
               const Icon = KIND_ICONS[transaction.kind];
+              const isSelected = selectedIds?.has(transaction.id);
 
               return (
                 <RecordRow
                   key={transaction.id}
-                  label={t("transaction.detail.open", {
-                    name: transaction.name,
-                  })}
+                  label={
+                    selectedIds
+                      ? t("transaction.bulk.select", { name: transaction.name })
+                      : t("transaction.detail.open", { name: transaction.name })
+                  }
                   onSelect={() => onSelect(transaction)}
+                  selected={isSelected}
                   glyph={
+                    selectedIds ? (
+                      <span
+                        aria-hidden
+                        className={`flex size-10 shrink-0 items-center justify-center rounded-full border sm:size-11 ${
+                          isSelected
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border"
+                        }`}
+                      >
+                        {isSelected ? <CheckIcon className="size-5" /> : null}
+                      </span>
+                    ) : (
                     <RecordGlyph
                       color={
                         transaction.categoryColor
@@ -119,6 +138,7 @@ export function TransactionRows({
                     >
                       <Icon className="size-5" />
                     </RecordGlyph>
+                    )
                   }
                   primary={transaction.name}
                   meta={[
