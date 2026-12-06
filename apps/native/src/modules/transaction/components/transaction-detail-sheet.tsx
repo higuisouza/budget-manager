@@ -16,15 +16,14 @@ import {
   TransactionKind,
   TransactionStatus,
 } from "@budget-manager/schemas";
+import { Feather } from "@expo/vector-icons";
 import { useState } from "react";
 import { View } from "react-native";
 
 import { DetailRow, DetailSheet } from "@/components/detail-sheet";
 import { Button } from "@/components/ui/button";
-import { Text } from "@/components/ui/text";
 import { toast } from "@/lib/toast";
 import { CategoryLabel } from "@/modules/category/components/category-label";
-import { DeleteRecurringSheet } from "@/modules/recurring/components/delete-recurring-sheet";
 import { EditRecurringSheet } from "@/modules/recurring/components/edit-recurring-sheet";
 import { DeleteTransactionSheet } from "@/modules/transaction/components/delete-transaction-sheet";
 import { DuplicateTransactionSheet } from "@/modules/transaction/components/duplicate-transaction-sheet";
@@ -32,15 +31,20 @@ import { EditCardPaymentSheet } from "@/modules/transaction/components/edit-card
 import { EditCardPurchaseSheet } from "@/modules/transaction/components/edit-card-purchase-sheet";
 import { EditTransactionSheet } from "@/modules/transaction/components/edit-transaction-sheet";
 import { EditTransferSheet } from "@/modules/transaction/components/edit-transfer-sheet";
+import {
+  DeleteScopeSheet,
+  EditScopeSheet,
+} from "@/modules/transaction/components/series-scope-sheet";
 import { useColors } from "@/theme/theme-provider";
 import { BORDER_WIDTH, SPACING } from "@/theme/tokens";
 
 type NestedSheet =
+  | "editScope"
   | "edit"
-  | "duplicate"
-  | "delete"
   | "series"
-  | "deleteSeries"
+  | "duplicate"
+  | "deleteScope"
+  | "delete"
   | null;
 
 /**
@@ -110,6 +114,13 @@ export function TransactionDetailSheet({
             {canMarkPaid && (
               <Button
                 label={t("transaction.action.markAsPaid")}
+                leading={
+                  <Feather
+                    name="check"
+                    size={16}
+                    color={colors.primaryForeground}
+                  />
+                }
                 loading={markPaidMutation.isPending}
                 onPress={() =>
                   markPaidMutation.mutate(
@@ -119,39 +130,58 @@ export function TransactionDetailSheet({
                 }
               />
             )}
-            <Button
-              variant="outline"
-              label={editLabel}
-              onPress={() => setSheet("edit")}
-            />
-            {canDuplicate(transaction) && (
+            <View style={{ flexDirection: "row", gap: SPACING.sm }}>
               <Button
                 variant="outline"
-                label={t("transaction.action.duplicate")}
-                onPress={() => setSheet("duplicate")}
+                label={editLabel}
+                leading={
+                  <Feather name="edit-2" size={16} color={colors.foreground} />
+                }
+                style={{ flex: 1 }}
+                onPress={() => setSheet(series ? "editScope" : "edit")}
               />
-            )}
-
-            {templateId && (
-              <>
-                <SeriesDivider label={t("transaction.detail.series")} />
+              {canDuplicate(transaction) && (
                 <Button
                   variant="outline"
-                  label={t("recurring.edit.action")}
-                  onPress={() => setSheet("series")}
-                />
-                {/* Reversible from the same place, so it needs no confirmation. */}
-                <Button
-                  variant="outline"
-                  label={
-                    series?.isActive === false
-                      ? t("transaction.action.resumeSeries")
-                      : t("transaction.action.pauseSeries")
+                  label={t("transaction.action.duplicate")}
+                  leading={
+                    <Feather name="copy" size={16} color={colors.foreground} />
                   }
-                  disabled={setActiveMutation.isPending || !series}
-                  onPress={() => {
-                    if (!series) return;
+                  style={{ flex: 1 }}
+                  onPress={() => setSheet("duplicate")}
+                />
+              )}
+            </View>
 
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: SPACING.sm,
+                marginTop: SPACING.xs,
+                paddingTop: SPACING.sm,
+                borderTopWidth: BORDER_WIDTH,
+                borderColor: colors.border,
+              }}
+            >
+              {series && templateId ? (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  label={
+                    series.isActive
+                      ? t("transaction.action.pauseSeries")
+                      : t("transaction.action.resumeSeries")
+                  }
+                  leading={
+                    <Feather
+                      name={series.isActive ? "pause" : "play"}
+                      size={14}
+                      color={colors.foreground}
+                    />
+                  }
+                  disabled={setActiveMutation.isPending}
+                  onPress={() =>
                     setActiveMutation.mutate(
                       { id: templateId, isActive: !series.isActive },
                       {
@@ -162,34 +192,26 @@ export function TransactionDetailSheet({
                               : t("transaction.seriesResumed"),
                           ),
                       },
-                    );
-                  }}
+                    )
+                  }
                 />
-                <Button
-                  variant="destructive"
-                  label={t("recurring.delete.submit")}
-                  disabled={!series}
-                  onPress={() => setSheet("deleteSeries")}
-                />
-              </>
-            )}
-
-            <View
-              style={{
-                marginTop: SPACING.xs,
-                borderTopWidth: BORDER_WIDTH,
-                borderColor: colors.border,
-              }}
-            />
-            <Button
-              variant="destructive"
-              label={
-                transferGroupId
-                  ? t("transaction.action.deleteTransfer")
-                  : t("transaction.action.delete")
-              }
-              onPress={() => setSheet("delete")}
-            />
+              ) : null}
+              <View style={{ flex: 1 }} />
+              <Button
+                variant="destructive"
+                size="sm"
+                style={{ borderColor: "transparent" }}
+                label={
+                  transferGroupId
+                    ? t("transaction.action.deleteTransfer")
+                    : t("transaction.action.delete")
+                }
+                leading={
+                  <Feather name="trash-2" size={14} color={colors.destructive} />
+                }
+                onPress={() => setSheet(series ? "deleteScope" : "delete")}
+              />
+            </View>
           </>
         }
       >
@@ -270,11 +292,21 @@ export function TransactionDetailSheet({
         />
       )}
 
-      {sheet === "deleteSeries" && series && (
-        <DeleteRecurringSheet
+      {sheet === "editScope" && (
+        <EditScopeSheet
+          transaction={transaction}
+          onPick={(scope) => setSheet(scope === "series" ? "series" : "edit")}
+          onOpenChange={(next) => {
+            if (!next) setSheet(null);
+          }}
+        />
+      )}
+
+      {sheet === "deleteScope" && series && (
+        <DeleteScopeSheet
           key={series.id}
+          transaction={transaction}
           series={series}
-          open
           onOpenChange={closeNested}
         />
       )}
@@ -288,24 +320,5 @@ export function TransactionDetailSheet({
         />
       )}
     </>
-  );
-}
-
-function SeriesDivider({ label }: { label: string }) {
-  const colors = useColors();
-
-  return (
-    <View
-      style={{
-        marginTop: SPACING.xs,
-        paddingTop: SPACING.md,
-        borderTopWidth: BORDER_WIDTH,
-        borderColor: colors.border,
-      }}
-    >
-      <Text variant="eyebrow" tone="muted">
-        {label}
-      </Text>
-    </View>
   );
 }

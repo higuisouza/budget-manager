@@ -23,13 +23,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@budget-manager/ui/components/dialog";
-import { Separator } from "@budget-manager/ui/components/separator";
 import { formatMinorUnits } from "@budget-manager/ui/lib/currency";
+import {
+  CheckIcon,
+  CopyIcon,
+  PauseIcon,
+  PencilSimpleIcon,
+  PlayIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { CategoryLabel } from "@/modules/category/components/category-dot";
-import { DeleteRecurringDialog } from "@/modules/recurring/components/delete-recurring-dialog";
 import { EditRecurringDialog } from "@/modules/recurring/components/edit-recurring-dialog";
 import { DeleteTransactionDialog } from "./delete-transaction-dialog";
 import { DuplicateTransactionDialog } from "./duplicate-transaction-dialog";
@@ -37,13 +43,15 @@ import { EditCardPaymentDialog } from "./edit-card-payment-dialog";
 import { EditCardPurchaseDialog } from "./edit-card-purchase-dialog";
 import { EditTransactionDialog } from "./edit-transaction-dialog";
 import { EditTransferDialog } from "./edit-transfer-dialog";
+import { DeleteScopeDialog, EditScopeDialog } from "./series-scope-dialog";
 
 type NestedDialog =
+  | "editScope"
   | "edit"
-  | "duplicate"
-  | "delete"
   | "series"
-  | "deleteSeries"
+  | "duplicate"
+  | "deleteScope"
+  | "delete"
   | null;
 
 function DetailRow({ label, children }: { label: string; children: ReactNode }) {
@@ -86,6 +94,7 @@ export function TransactionDetailDialog({
   const isCardPayment =
     transaction.kind === TransactionKind.CREDIT_CARD_PAYMENT;
   const isCredit = CREDITED_TRANSACTION_KINDS.includes(transaction.kind);
+  const hasSeries = Boolean(templateId && series);
 
   // Each shape has its own editor; the plain form cannot carry a card or a
   // transfer pair, and the server rejects it if tried.
@@ -172,7 +181,6 @@ export function TransactionDetailDialog({
           <div className="flex flex-col gap-2">
             {canMarkPaid && (
               <Button
-                size="default"
                 disabled={markPaidMutation.isPending}
                 onClick={() =>
                   markPaidMutation.mutate(
@@ -181,81 +189,65 @@ export function TransactionDetailDialog({
                   )
                 }
               >
+                <CheckIcon />
                 {t("transaction.action.markAsPaid")}
               </Button>
             )}
-            <Button
-              variant="outline"
-              size="default"
-              onClick={() => openNested("edit")}
-            >
-              {editLabel}
-            </Button>
-            {canDuplicate(transaction) && (
+            <div className="flex gap-2">
               <Button
                 variant="outline"
-                size="default"
-                onClick={() => openNested("duplicate")}
+                className="flex-1"
+                onClick={() => openNested(hasSeries ? "editScope" : "edit")}
               >
-                {t("transaction.action.duplicate")}
+                <PencilSimpleIcon />
+                {editLabel}
+              </Button>
+              {canDuplicate(transaction) && (
+                <Button
+                  variant="outline"
+                  className="flex-1"
+                  onClick={() => openNested("duplicate")}
+                >
+                  <CopyIcon />
+                  {t("transaction.action.duplicate")}
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <div className="-mx-6 -mb-6 flex items-center gap-2 border-t border-border px-6 py-3">
+            {series && templateId && (
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={setActiveMutation.isPending}
+                onClick={() =>
+                  setActiveMutation.mutate(
+                    { id: templateId, isActive: !series.isActive },
+                    {
+                      onSuccess: () =>
+                        toast.success(
+                          series.isActive
+                            ? t("transaction.seriesPaused")
+                            : t("transaction.seriesResumed"),
+                        ),
+                    },
+                  )
+                }
+              >
+                {series.isActive ? <PauseIcon /> : <PlayIcon />}
+                {series.isActive
+                  ? t("transaction.action.pauseSeries")
+                  : t("transaction.action.resumeSeries")}
               </Button>
             )}
-
-            {templateId && (
-              <>
-                <Separator className="my-1" />
-                <p className="text-xs font-semibold tracking-[0.02em] uppercase text-muted-foreground">
-                  {t("transaction.detail.series")}
-                </p>
-                <Button
-                  variant="outline"
-                  size="default"
-                  onClick={() => openNested("series")}
-                >
-                  {t("recurring.edit.action")}
-                </Button>
-                {/* Reversible from the same place, so it needs no confirmation
-                    and no scrim of its own. */}
-                <Button
-                  variant="outline"
-                  size="default"
-                  disabled={setActiveMutation.isPending || !series}
-                  onClick={() =>
-                    series &&
-                    setActiveMutation.mutate(
-                      { id: templateId, isActive: !series.isActive },
-                      {
-                        onSuccess: () =>
-                          toast.success(
-                            series.isActive
-                              ? t("transaction.seriesPaused")
-                              : t("transaction.seriesResumed"),
-                          ),
-                      },
-                    )
-                  }
-                >
-                  {series?.isActive === false
-                    ? t("transaction.action.resumeSeries")
-                    : t("transaction.action.pauseSeries")}
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="default"
-                  disabled={!series}
-                  onClick={() => openNested("deleteSeries")}
-                >
-                  {t("recurring.delete.submit")}
-                </Button>
-              </>
-            )}
-
-            <Separator className="my-1" />
             <Button
-              variant="destructive"
-              size="default"
-              onClick={() => openNested("delete")}
+              variant="ghost"
+              size="sm"
+              className="ml-auto text-destructive hover:bg-destructive/10 hover:text-destructive"
+              onClick={() => openNested(hasSeries ? "deleteScope" : "delete")}
             >
+              <TrashIcon />
               {transferGroupId
                 ? t("transaction.action.deleteTransfer")
                 : t("transaction.action.delete")}
@@ -312,11 +304,21 @@ export function TransactionDetailDialog({
         />
       )}
 
-      {dialog === "deleteSeries" && series && (
-        <DeleteRecurringDialog
+      {dialog === "editScope" && (
+        <EditScopeDialog
+          transaction={transaction}
+          onPick={(scope) => setDialog(scope === "series" ? "series" : "edit")}
+          onOpenChange={(next) => {
+            if (!next) setDialog(null);
+          }}
+        />
+      )}
+
+      {dialog === "deleteScope" && series && (
+        <DeleteScopeDialog
           key={series.id}
+          transaction={transaction}
           series={series}
-          open
           onOpenChange={closeNested}
         />
       )}
