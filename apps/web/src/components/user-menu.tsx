@@ -1,3 +1,4 @@
+import { buttonVariants } from "@budget-manager/ui/components/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -7,7 +8,7 @@ import {
 } from "@budget-manager/ui/components/dropdown-menu";
 import { Skeleton } from "@budget-manager/ui/components/skeleton";
 import { useTranslate } from "@budget-manager/i18n/react";
-import { CaretUpIcon, GearIcon } from "@phosphor-icons/react";
+import { CaretUpIcon, GearIcon, SignOutIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 
 import { useSignOut } from "@/hooks/use-sign-out";
@@ -36,7 +37,7 @@ export default function UserMenu() {
     return (
       <Link
         to="/login"
-        className="flex h-10 items-center justify-center rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
+        className={buttonVariants()}
       >
         {t("nav.signIn")}
       </Link>
@@ -48,7 +49,7 @@ export default function UserMenu() {
       <DropdownMenuTrigger className="flex w-full min-w-0 items-center gap-2.5 rounded-lg bg-muted px-3 py-2.5 text-left transition-colors outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring aria-expanded:bg-accent">
         <span
           aria-hidden
-          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold text-content-secondary"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full bg-background text-xs font-bold text-content-secondary"
         >
           {initials(session.user.name)}
         </span>
@@ -76,6 +77,7 @@ export default function UserMenu() {
         />
         <DropdownMenuSeparator />
         <DropdownMenuItem variant="destructive" onClick={signOut}>
+          <SignOutIcon aria-hidden />
           {t("nav.signOut")}
         </DropdownMenuItem>
       </DropdownMenuContent>

@@ -1,4 +1,4 @@
-import { Button } from "@budget-manager/ui/components/button";
+import { Button, buttonVariants } from "@budget-manager/ui/components/button";
 import {
   Sheet,
   SheetContent,
@@ -9,20 +9,15 @@ import {
   SheetTrigger,
 } from "@budget-manager/ui/components/sheet";
 import { useTranslate } from "@budget-manager/i18n/react";
-import { ListIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
+import { ListIcon, SignOutIcon } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import { useSignOut } from "@/hooks/use-sign-out";
 import { authClient } from "@/lib/auth-client";
-import { useThemeMode } from "@/components/theme-provider";
 import { KivoLogo } from "./logo";
+import { ModeToggle } from "./mode-toggle";
 import { NAV_GROUPS } from "./nav-links";
-
-const THEMES = [
-  { value: "light", label: "common.light" },
-  { value: "dark", label: "common.dark" },
-] as const;
 
 /**
  * The whole nav collapses to one button below md: six items in a row need more
@@ -32,7 +27,6 @@ const THEMES = [
 export function MobileNav() {
   const t = useTranslate();
   const [open, setOpen] = useState(false);
-  const { mode, setMode } = useThemeMode();
   const signOut = useSignOut();
   const { data: session } = authClient.useSession();
 
@@ -85,29 +79,7 @@ export function MobileNav() {
         </nav>
 
         <SheetFooter>
-          <div className="flex flex-col gap-2">
-            <p className="flex flex-row items-center gap-1.5 text-xs text-muted-foreground">
-              {mode === "dark" ? (
-                <MoonIcon aria-hidden className="size-3.5" />
-              ) : (
-                <SunIcon aria-hidden className="size-3.5" />
-              )}
-              {t("common.theme")}
-            </p>
-            <div className="flex flex-row gap-2">
-              {THEMES.map((option) => (
-                <Button
-                  key={option.value}
-                  variant={mode === option.value ? "secondary" : "outline"}
-                  className="flex-1"
-                  aria-pressed={mode === option.value}
-                  onClick={() => setMode(option.value)}
-                >
-                  {t(option.label)}
-                </Button>
-              ))}
-            </div>
-          </div>
+          <ModeToggle />
 
           {session ? (
             <Button
@@ -117,13 +89,14 @@ export function MobileNav() {
                 signOut();
               }}
             >
+              <SignOutIcon aria-hidden />
               {t("nav.signOut")}
             </Button>
           ) : (
             <Link
               to="/login"
               onClick={close}
-              className="flex min-h-11 items-center justify-center rounded-full bg-primary px-6 text-base font-semibold text-primary-foreground hover:bg-primary-hover"
+              className={buttonVariants()}
             >
               {t("nav.signIn")}
             </Link>

@@ -63,7 +63,7 @@ function DatePicker({
             data-empty={!selected}
             onBlur={onBlur}
             className={cn(
-              "w-full justify-between border-input font-normal data-[empty=true]:text-muted-foreground",
+              "w-full justify-between rounded-md border-input bg-card pr-3 pl-4 font-normal data-[empty=true]:text-muted-foreground",
               className
             )}
             {...props}
@@ -252,6 +252,7 @@ function DateRangePicker({
           captionLayout="dropdown"
           {...captionMonthRange()}
           numberOfMonths={months}
+          showOutsideDays={months === 1}
           selected={selected}
           defaultMonth={from}
           onSelect={(_range, day) => {
