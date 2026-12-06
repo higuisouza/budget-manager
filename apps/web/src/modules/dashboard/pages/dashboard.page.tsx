@@ -25,6 +25,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { CurrencySection } from "../components/currency-section";
+import { LargestExpensesList } from "../components/largest-expenses-list";
 import { PendingList } from "../components/pending-list";
 import { StatementsDueList } from "../components/statements-due-list";
 import { useDashboardQuery } from "@budget-manager/client/react";
@@ -178,6 +179,12 @@ export default function DashboardPage() {
                 (item) => item.walletCurrencyCode === activeCurrency,
               )}
               today={data.today}
+            />
+            <LargestExpensesList
+              items={data.largestExpenses.filter(
+                (item) => item.walletCurrencyCode === activeCurrency,
+              )}
+              monthLabel={monthLabel}
             />
           </div>
         </div>
