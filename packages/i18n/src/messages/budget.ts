@@ -1,6 +1,11 @@
 import type { MessageTable } from "./table";
 
 export const budget = {
+  "budget.suggestion.average": {
+    en: "Averaged {amount} a month over the last {months} months.",
+    "pt-BR": "Média de {amount} por mês nos últimos {months} meses.",
+  },
+  "budget.suggestion.use": { en: "Use this", "pt-BR": "Usar este valor" },
   "budget.title": { en: "Budgets", "pt-BR": "Orçamentos" },
   "budget.caption": {
     en: "Your recurring limits",

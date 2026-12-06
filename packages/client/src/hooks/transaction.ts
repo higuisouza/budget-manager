@@ -204,6 +204,7 @@ function transactionInvalidations() {
     trpc.creditCard.bills.queryFilter(),
     // A budget measures spending, so a row is exactly what moves its meters.
     trpc.budget.getMonth.queryFilter(),
+    trpc.budget.categoryHistory.queryFilter(),
     trpc.budget.periods.queryFilter(),
     trpc.dashboard.getSummary.queryFilter(),
   ];

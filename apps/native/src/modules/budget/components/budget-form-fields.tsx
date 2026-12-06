@@ -24,6 +24,8 @@ import { MonthPicker } from "@/components/ui/month-picker";
 import { Select } from "@/components/ui/select";
 import { useColors } from "@/theme/theme-provider";
 
+import { LimitSuggestion } from "./limit-suggestion";
+
 const INTERVAL_UNIT = {
   [RecurrenceType.FIXED]: "recurring.unit.months",
   [RecurrenceType.MONTHLY]: "recurring.unit.months",
@@ -44,6 +46,7 @@ export function BudgetFormFields({
 
   const currencyCode = useSelector(form.store, (state) => state.values.currencyCode);
   const recurrenceType = useSelector(form.store, (state) => state.values.recurrenceType);
+  const categoryId = useSelector(form.store, (state) => state.values.categoryId);
 
   // Only expense categories can carry a limit, so the picker never offers one the
   // server would reject.
@@ -119,6 +122,12 @@ export function BudgetFormFields({
               accessibilityLabel={t("budget.field.limit")}
               onValueChange={field.handleChange}
               onBlur={field.handleBlur}
+            />
+            <LimitSuggestion
+              categoryId={categoryId}
+              currencyCode={currencyCode}
+              amountCents={field.state.value}
+              onUse={field.handleChange}
             />
           </Field>
         )}
