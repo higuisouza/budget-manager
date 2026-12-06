@@ -7,7 +7,6 @@ import {
   dialog,
   fillField,
   openApp,
-  openFromDetail,
   openTransaction,
   pickSelect,
   rowFor,
@@ -165,9 +164,11 @@ describe("recurrence lives on the transaction form", () => {
     const series = await openTransaction(page, "Sofa");
     const seriesActions = await series.getByRole("button").allInnerTexts();
 
-    expect(seriesActions).toContain("Edit series");
+    expect(seriesActions).toContain("Edit");
     expect(seriesActions).toContain("Pause series");
-    expect(seriesActions).toContain("Delete series");
+    expect(seriesActions).toContain("Delete");
+    expect(seriesActions).not.toContain("Edit series");
+    expect(seriesActions).not.toContain("Delete series");
 
     await page.keyboard.press("Escape");
     await dialog(page).waitFor({ state: "hidden" });
@@ -175,15 +176,24 @@ describe("recurrence lives on the transaction form", () => {
     const oneOff = await openTransaction(page, "Coffee");
     const oneOffActions = await oneOff.getByRole("button").allInnerTexts();
 
-    expect(oneOffActions).not.toContain("Edit series");
+    expect(oneOffActions).toContain("Edit");
+    expect(oneOffActions).not.toContain("Pause series");
 
     await page.keyboard.press("Escape");
     await dialog(page).waitFor({ state: "hidden" });
   }, 60_000);
 
-  test("editing the series from a row re-prices its scheduled rows", async () => {
+  test("editing a series row asks for the scope, then edits the series", async () => {
     await openTransaction(page, "Sofa");
-    await openFromDetail(page, "Edit series", "Edit series");
+    await dialog(page).getByRole("button", { name: "Edit", exact: true }).click();
+
+    const scope = page.getByRole("alertdialog");
+
+    await scope.waitFor({ state: "visible" });
+    await scope.getByRole("button", { name: "Whole series" }).click();
+    await page
+      .getByRole("heading", { name: "Edit series" })
+      .waitFor({ state: "visible", timeout: 10_000 });
     await fillField(dialog(page), "Amount", "90000");
     await page.getByRole("button", { name: "Save changes" }).click();
     await dialog(page).waitFor({ state: "hidden", timeout: 10_000 });
@@ -196,10 +206,10 @@ describe("recurrence lives on the transaction form", () => {
     expect(cells.some((cell) => cell.includes("900,00"))).toBe(true);
   }, 60_000);
 
-  test("deleting the series asks first, then leaves the one-off behind", async () => {
+  test("deleting a series row asks for the scope, then leaves the one-off behind", async () => {
     await openTransaction(page, "Sofa");
     await dialog(page)
-      .getByRole("button", { name: "Delete series", exact: true })
+      .getByRole("button", { name: "Delete", exact: true })
       .click();
 
     // Dropping a rule and every occurrence still ahead of today is the most

@@ -294,6 +294,28 @@ export const transaction = {
     en: "Delete transfer",
     "pt-BR": "Excluir transferência",
   },
+  "transaction.scope.editTitle": {
+    en: "Edit a recurring transaction",
+    "pt-BR": "Editar uma transação recorrente",
+  },
+  "transaction.scope.editDescription": {
+    en: "“{name}” is part of a series. Change only this one, or the whole series? Editing the series re-creates its scheduled transactions from today on; anything settled or in the past is left alone.",
+    "pt-BR":
+      "“{name}” faz parte de uma série. Alterar só esta ou a série inteira? Editar a série recria as transações agendadas a partir de hoje; o que já foi pago ou está no passado não é alterado.",
+  },
+  "transaction.scope.deleteDescription": {
+    en: "This transaction is part of a series. Delete only this one, or the whole series? Deleting the series removes its scheduled transactions from today on; anything settled or in the past stays in your history.",
+    "pt-BR":
+      "Esta transação faz parte de uma série. Excluir só esta ou a série inteira? Excluir a série remove as transações agendadas a partir de hoje; o que já foi pago ou está no passado permanece no histórico.",
+  },
+  "transaction.scope.onlyThis": {
+    en: "Only this one",
+    "pt-BR": "Só esta",
+  },
+  "transaction.scope.wholeSeries": {
+    en: "Whole series",
+    "pt-BR": "Série inteira",
+  },
   "transaction.seriesPaused": {
     en: "Series paused — upcoming transactions removed",
     "pt-BR": "Série pausada — transações futuras removidas",
