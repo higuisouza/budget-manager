@@ -1,6 +1,6 @@
 import {
   cardAccountValue,
-  defaultTransactionFilters,
+  clearedTransactionFilters,
   shiftDateRange,
   TRANSACTION_FILTER_ALL,
   type TransactionFiltersState,
@@ -204,7 +204,7 @@ export function TransactionFilters({
               label={t("common.clearFilters")}
               // Clearing resets to the current month rather than to nothing: there is
               // no all-time ledger.
-              onPress={() => onFiltersChange(defaultTransactionFilters())}
+              onPress={() => onFiltersChange(clearedTransactionFilters(filters))}
               style={{ flex: 1 }}
             />
             <Button
