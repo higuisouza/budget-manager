@@ -8,10 +8,11 @@ import { DetailRow, DetailSheet } from "@/components/detail-sheet";
 import { Button } from "@/components/ui/button";
 import { ViewTransactionsButton } from "@/components/view-transactions-button";
 
+import { AdjustBalanceSheet } from "./adjust-balance-sheet";
 import { ArchiveWalletSheet } from "./archive-wallet-sheet";
 import { EditWalletSheet } from "./edit-wallet-sheet";
 
-type NestedSheet = "edit" | "archive" | null;
+type NestedSheet = "edit" | "adjust" | "archive" | null;
 
 /** What a wallet row opens: the record in full, with its actions gathered here. */
 export function WalletDetailSheet({
@@ -50,6 +51,11 @@ export function WalletDetailSheet({
             />
             <Button
               variant="outline"
+              label={t("wallet.adjust.action")}
+              onPress={() => setSheet("adjust")}
+            />
+            <Button
+              variant="outline"
               label={t("common.edit")}
               onPress={() => setSheet("edit")}
             />
@@ -84,6 +90,14 @@ export function WalletDetailSheet({
 
       {sheet === "edit" && (
         <EditWalletSheet
+          key={wallet.id}
+          wallet={wallet}
+          open
+          onOpenChange={closeNested}
+        />
+      )}
+      {sheet === "adjust" && (
+        <AdjustBalanceSheet
           key={wallet.id}
           wallet={wallet}
           open

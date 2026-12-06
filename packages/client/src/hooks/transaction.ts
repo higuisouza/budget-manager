@@ -1,4 +1,5 @@
 import { t } from "@budget-manager/i18n";
+import { TransactionStatus } from "@budget-manager/schemas";
 import type {
   CardPaymentFormDto,
   CardPurchaseFormDto,
@@ -15,6 +16,8 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 
+import { balanceAdjustment } from "../balance-adjustment";
+import { todayAsDateString } from "../date-range";
 import { useQueueableCreate } from "../offline";
 import { OutboxKind } from "../outbox";
 import { api } from "../runtime";
@@ -215,6 +218,36 @@ export function useCreateTransactionMutation() {
   });
 
   return useQueueableCreate(OutboxKind.TRANSACTION, mutation);
+}
+
+export function useAdjustWalletBalanceMutation() {
+  const create = api().transaction.create.mutationOptions().mutationFn;
+
+  return useApiMutation<
+    unknown,
+    { walletId: string; currentCents: number; actualCents: number }
+  >({
+    mutationFn: async ({ walletId, currentCents, actualCents }, context) => {
+      const adjustment = balanceAdjustment(currentCents, actualCents);
+
+      if (!adjustment || !create) return null;
+
+      return create(
+        {
+          ...adjustment,
+          walletId,
+          name: t("wallet.adjust.transactionName"),
+          status: TransactionStatus.PAID,
+          occurrenceDate: todayAsDateString(),
+          categoryId: null,
+          notes: null,
+        },
+        context,
+      );
+    },
+    successMessage: t("wallet.adjust.toast"),
+    invalidateQueries: transactionInvalidations(),
+  });
 }
 
 export function useImportTransactionsMutation() {
