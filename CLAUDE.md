@@ -310,6 +310,11 @@ took its budget and every month that budget had already laid down — including 
 lived through, which the `ON DELETE SET NULL` on `budget_id` exists to preserve. A cascade the
 guard cannot see is the one that does the damage.
 
+`category.merge` is the other path that has to name every one of those tables: it re-points
+occurrences, templates, budgets and budget periods from the source to the target and deletes the
+source in one transaction. It refuses when both categories carry budget rows, because the unique
+`(user, category, currency[, month])` indexes would collide and picking a winner is the user's call.
+
 **Three fields are settled at creation and held from the first row that references them:** a
 category's `type`, a wallet's `currencyCode` and a card's `currencyCode`. Every other rule
 reads the entity through them — a transaction may only carry a category of its own type, only

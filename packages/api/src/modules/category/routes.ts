@@ -5,6 +5,7 @@ import {
   CreateCategoryInput,
   EnsureDefaultCategoriesInput,
   ListCategoriesInput,
+  MergeCategoryInput,
   UpdateCategoryInput,
 } from "./validators";
 
@@ -98,6 +99,15 @@ export const categoryRouter = router({
     .mutation(async ({ input, ctx }) => {
       return await ctx.services.category.delete({
         id: input.id,
+        userId: ctx.session.user.id,
+      });
+    }),
+
+  merge: subscribedProcedure
+    .input(MergeCategoryInput)
+    .mutation(async ({ input, ctx }) => {
+      return await ctx.services.category.merge({
+        ...input,
         userId: ctx.session.user.id,
       });
     }),

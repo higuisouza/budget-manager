@@ -34,3 +34,8 @@ export const ListCategoriesInput = z
   .prefault({});
 
 export type ListCategoriesDto = z.infer<typeof ListCategoriesInput>;
+
+export const MergeCategoryInput = z.object({
+  sourceId: z.uuid(),
+  targetId: z.uuid(),
+});

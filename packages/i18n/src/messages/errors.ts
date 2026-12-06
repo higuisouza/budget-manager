@@ -83,6 +83,18 @@ export const errors = {
     "pt-BR":
       "Esta carteira é usada por {references} registro(s). Arquive-a em vez de excluí-la.",
   },
+  "error.conflict.categoryMergeSelf": {
+    en: "Pick a different category to merge into.",
+    "pt-BR": "Escolha outra categoria para mesclar.",
+  },
+  "error.conflict.categoryMergeType": {
+    en: "Only categories of the same type can be merged.",
+    "pt-BR": "Só é possível mesclar categorias do mesmo tipo.",
+  },
+  "error.conflict.categoryMergeBudgets": {
+    en: "Both categories have budgets. Delete one of the budgets before merging.",
+    "pt-BR": "As duas categorias têm orçamentos. Exclua um deles antes de mesclar.",
+  },
   "error.conflict.categoryInUse": {
     en: "This category is used by {references} record(s). Archive it instead of deleting.",
     "pt-BR":
