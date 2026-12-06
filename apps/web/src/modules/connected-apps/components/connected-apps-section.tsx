@@ -1,4 +1,9 @@
-import { runAuthAction } from "@budget-manager/client";
+import {
+  WRITE_SCOPE,
+  clientHost,
+  runAuthAction,
+  type OAuthConsent,
+} from "@budget-manager/client";
 import { useApiMutation } from "@budget-manager/client/react";
 import { formatDate } from "@budget-manager/i18n";
 import { useI18n } from "@budget-manager/i18n/react";
@@ -20,22 +25,13 @@ import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { SettingsSection } from "@/modules/settings/components/settings-section";
 
-import { WRITE_SCOPE, clientHost } from "./oauth-scopes";
-
 const CONSENTS_KEY = ["oauth", "consents"] as const;
-
-type Consent = {
-  id: string;
-  clientId: string;
-  scopes: string[];
-  createdAt: string | Date;
-};
 
 function useConsentsQuery() {
   return useQuery({
     queryKey: CONSENTS_KEY,
     queryFn: async () =>
-      (await runAuthAction(authClient.oauth2.getConsents())) as Consent[],
+      (await runAuthAction(authClient.oauth2.getConsents())) as OAuthConsent[],
   });
 }
 
@@ -59,7 +55,7 @@ function useDisconnectMutation(successMessage: string) {
   });
 }
 
-function ConnectedAppRow({ consent }: { consent: Consent }) {
+function ConnectedAppRow({ consent }: { consent: OAuthConsent }) {
   const { t, locale } = useI18n();
   const [confirming, setConfirming] = useState(false);
   const nameQuery = useClientName(consent.clientId);
