@@ -618,3 +618,38 @@ describe("dashboard", () => {
     expect(summary.currencies).toEqual([]);
   });
 });
+
+describe("dashboard largest expenses", () => {
+  test("lists the month's biggest expenses per currency, card purchases included", async () => {
+    const { client, checking, savings } = await freshUser();
+    const visa = await client.creditCard.create.mutate(card());
+
+    for (const [name, amountCents, status] of [
+      ["Rent", 200_000, TransactionStatus.PAID],
+      ["Cancelled TV", 900_000, TransactionStatus.CANCELLED],
+      ["Coffee", 1_000, TransactionStatus.WAITING_PAYMENT],
+    ] as const) {
+      await client.transaction.create.mutate(
+        transaction(checking.id, { name, amountCents, status, occurrenceDate: IN_MONTH }),
+      );
+    }
+    await client.transaction.create.mutate(
+      transaction(checking.id, { name: "Next month", amountCents: 999_000, occurrenceDate: NEXT_MONTH }),
+    );
+    await client.transaction.createCardPurchase.mutate(
+      cardPurchase(visa.id, { name: "Laptop", amountCents: 500_000, occurrenceDate: IN_MONTH }),
+    );
+    await client.transaction.createTransfer.mutate(
+      transfer(checking.id, savings.id, { amountCents: 800_000, occurrenceDate: IN_MONTH }),
+    );
+
+    const summary = await client.dashboard.getSummary.query({ month: MONTH });
+
+    expect(summary.largestExpenses.map((row) => row.name)).toEqual([
+      "Laptop",
+      "Rent",
+      "Coffee",
+    ]);
+    expect(summary.largestExpenses[0]?.creditCardName).toBe(visa.name);
+  });
+});

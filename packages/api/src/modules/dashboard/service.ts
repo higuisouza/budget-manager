@@ -2,6 +2,7 @@ import { formatDate } from "../../dates";
 import { computeCardBalances } from "../credit-card/balance";
 import { computeBillTotals } from "../credit-card/bill-totals";
 import { computeWalletBalances } from "../wallet/balance";
+import { pickLargestExpenses } from "./largest";
 import type { DashboardRepository } from "./repository";
 import {
   buildCurrencySummaries,
@@ -11,6 +12,8 @@ import {
 } from "./summary";
 
 const PENDING_LIMIT = 6;
+const LARGEST_PER_CURRENCY = 5;
+const LARGEST_SCAN_LIMIT = 200;
 const STATEMENT_LIMIT = 6;
 /** How much history the cash-flow chart shows, including the month in view. */
 const TREND_MONTHS = 6;
@@ -45,6 +48,7 @@ export class DashboardService {
       categoryMovements,
       budgetPeriods,
       pending,
+      largestRows,
     ] = await Promise.all([
       this.repository.listActiveWallets({ userId }),
       this.repository.getMovementTotals({ userId }),
@@ -56,6 +60,12 @@ export class DashboardService {
       this.repository.getMonthCategoryMovements({ userId, from, to }),
       this.repository.listBudgetPeriods({ userId, month: resolvedMonth }),
       this.repository.getPending({ userId, limit: PENDING_LIMIT }),
+      this.repository.getLargestExpenses({
+        userId,
+        from,
+        to,
+        limit: LARGEST_SCAN_LIMIT,
+      }),
     ]);
 
     // Reuses the same tested rules the wallet and card pages use, so the
@@ -85,6 +95,7 @@ export class DashboardService {
         budgetPeriods,
       }),
       pending,
+      largestExpenses: pickLargestExpenses(largestRows, LARGEST_PER_CURRENCY),
       statements,
     };
   }

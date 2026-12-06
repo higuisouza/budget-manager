@@ -14,6 +14,7 @@ import { Select } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TrialBanner } from "@/modules/billing/components/trial-banner";
 import { CurrencySection } from "@/modules/dashboard/components/currency-section";
+import { LargestExpensesList } from "@/modules/dashboard/components/largest-expenses-list";
 import { PendingList } from "@/modules/dashboard/components/pending-list";
 import { StatementsDueList } from "@/modules/dashboard/components/statements-due-list";
 import { useWidgetSync } from "@/modules/widget/use-widget-sync";
@@ -149,6 +150,12 @@ export function DashboardScreen() {
                 )}
                 today={data.today}
                 onOpenTransactions={() => router.push("/transaction")}
+              />
+              <LargestExpensesList
+                items={data.largestExpenses.filter(
+                  (item) => item.walletCurrencyCode === activeCurrency,
+                )}
+                monthLabel={monthLabel}
               />
             </CurrencySection>
           )}

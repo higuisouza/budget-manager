@@ -10,7 +10,18 @@ import {
   MONTH_EXPENSE_KINDS,
   TransactionStatus,
 } from "@budget-manager/schemas";
-import { and, asc, eq, gte, inArray, isNotNull, lte, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
 
 /**
  * An occurrence belongs to a wallet or to a card, never both, so the owning
@@ -296,6 +307,63 @@ export class DashboardRepository {
         transactionOccurrences.kind,
         transactionOccurrences.status,
       );
+  }
+
+  async getLargestExpenses({
+    userId,
+    from,
+    to,
+    limit,
+  }: {
+    userId: string;
+    from: string;
+    to: string;
+    limit: number;
+  }) {
+    const rows = await this.db
+      .select({
+        id: transactionOccurrences.id,
+        name: transactionOccurrences.name,
+        kind: transactionOccurrences.kind,
+        status: transactionOccurrences.status,
+        amountCents: transactionOccurrences.amountCents,
+        occurrenceDate: transactionOccurrences.occurrenceDate,
+        walletName: wallets.name,
+        creditCardName: creditCards.name,
+        walletCurrencyCode: ownerCurrency,
+        categoryName: categories.name,
+        categoryColor: categories.color,
+      })
+      .from(transactionOccurrences)
+      .leftJoin(wallets, eq(wallets.id, transactionOccurrences.walletId))
+      .leftJoin(
+        creditCards,
+        eq(creditCards.id, transactionOccurrences.creditCardId),
+      )
+      .leftJoin(
+        categories,
+        eq(categories.id, transactionOccurrences.categoryId),
+      )
+      .where(
+        and(
+          eq(transactionOccurrences.userId, userId),
+          ownerNotArchived,
+          inArray(transactionOccurrences.kind, MONTH_EXPENSE_KINDS),
+          gte(transactionOccurrences.occurrenceDate, from),
+          lte(transactionOccurrences.occurrenceDate, to),
+        ),
+      )
+      .orderBy(
+        desc(transactionOccurrences.amountCents),
+        asc(transactionOccurrences.occurrenceDate),
+        asc(transactionOccurrences.id),
+      )
+      .limit(limit);
+
+    return rows.map((row) => ({
+      ...row,
+      categoryColor: row.categoryColor as CategoryColor | null,
+    }));
   }
 
   /**

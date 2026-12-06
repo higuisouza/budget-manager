@@ -1,6 +1,18 @@
 import type { MessageTable } from "./table";
 
 export const dashboard = {
+  "dashboard.largest.title": {
+    en: "Largest expenses",
+    "pt-BR": "Maiores despesas",
+  },
+  "dashboard.largest.description": {
+    en: "The biggest single expenses in {month}",
+    "pt-BR": "As maiores despesas individuais de {month}",
+  },
+  "dashboard.largest.empty": {
+    en: "No expenses this month.",
+    "pt-BR": "Nenhuma despesa neste mês.",
+  },
   "dashboard.title": { en: "Dashboard", "pt-BR": "Painel" },
   "dashboard.loading": {
     en: "Loading dashboard",
