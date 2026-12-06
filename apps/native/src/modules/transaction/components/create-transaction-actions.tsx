@@ -1,3 +1,4 @@
+import type { TransactionRow } from "@budget-manager/client";
 import { useTranslate } from "@budget-manager/i18n/react";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -11,6 +12,8 @@ import { CreateCardPaymentSheet } from "@/modules/transaction/components/create-
 import { CreateCardPurchaseSheet } from "@/modules/transaction/components/create-card-purchase-sheet";
 import { CreateTransactionSheet } from "@/modules/transaction/components/create-transaction-sheet";
 import { CreateTransferSheet } from "@/modules/transaction/components/create-transfer-sheet";
+import { QuickSearchSheet } from "@/modules/transaction/components/quick-search-sheet";
+import { TransactionDetailSheet } from "@/modules/transaction/components/transaction-detail-sheet";
 import { useColors } from "@/theme/theme-provider";
 import { CONTROL_HEIGHT, RADIUS, SPACING } from "@/theme/tokens";
 
@@ -74,6 +77,8 @@ export function useCreateTransactionActions() {
   const router = useRouter();
   const [sheet, setSheet] = useState<CreateSheet>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [found, setFound] = useState<TransactionRow | null>(null);
 
   function close(next: boolean) {
     if (!next) setSheet(null);
@@ -92,6 +97,13 @@ export function useCreateTransactionActions() {
     <View
       style={{ flexDirection: "row", alignItems: "center", gap: SPACING.sm }}
     >
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        accessibilityLabel={t("quickSearch.trigger")}
+        leading={<Feather name="search" size={18} color={colors.foreground} />}
+        onPress={() => setSearchOpen(true)}
+      />
       <Button
         size="sm"
         label={t("transaction.create.trigger")}
@@ -142,6 +154,22 @@ export function useCreateTransactionActions() {
           />
         </View>
       </Sheet>
+
+      <QuickSearchSheet
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onSelect={(row) => {
+          setSearchOpen(false);
+          void InteractionManager.runAfterInteractions(() => setFound(row));
+        }}
+      />
+      {found && (
+        <TransactionDetailSheet
+          key={found.id}
+          transaction={found}
+          onClose={() => setFound(null)}
+        />
+      )}
 
       <CreateTransactionSheet
         open={sheet === "transaction"}
