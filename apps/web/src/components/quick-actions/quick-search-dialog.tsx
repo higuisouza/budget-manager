@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@budget-manager/ui/components/dialog";
 import { Input } from "@budget-manager/ui/components/input";
+import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { useState } from "react";
 
 import { TransactionRows } from "@/modules/transaction/components/transaction-list/transaction-rows";
@@ -34,18 +35,26 @@ export function QuickSearchDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-2xl">
+      <DialogContent className="top-[8dvh] max-h-[84dvh] translate-y-0 sm:top-[12dvh] sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t("quickSearch.title")}</DialogTitle>
           <DialogDescription>{t("quickSearch.description")}</DialogDescription>
         </DialogHeader>
-        <Input
-          type="search"
-          value={term}
-          onChange={(event) => setTerm(event.target.value)}
-          aria-label={t("quickSearch.label")}
-          placeholder={t("quickSearch.label")}
-        />
+        <div className="relative">
+          <MagnifyingGlassIcon
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            type="search"
+            value={term}
+            onChange={(event) => setTerm(event.target.value)}
+            aria-label={t("quickSearch.label")}
+            placeholder={t("quickSearch.label")}
+            autoComplete="off"
+            className="pl-12"
+          />
+        </div>
         <div
           className="max-h-[60vh] min-h-24 overflow-y-auto transition-opacity data-[fetching]:opacity-60"
           data-fetching={isFetching ? "" : undefined}

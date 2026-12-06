@@ -6,7 +6,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@budget-manager/ui/components/dialog";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode } from "react";
 
 import { NAV_SHORTCUTS, type NavShortcutKey } from "./shortcuts";
 
@@ -37,6 +37,7 @@ export function ShortcutsDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const t = useTranslate();
+  const popupRef = useRef<HTMLDivElement>(null);
   const mod =
     typeof navigator !== "undefined" && /Mac|iP(hone|ad)/.test(navigator.platform)
       ? "⌘"
@@ -44,7 +45,7 @@ export function ShortcutsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent ref={popupRef} initialFocus={popupRef}>
         <DialogHeader>
           <DialogTitle>{t("shortcuts.title")}</DialogTitle>
           <DialogDescription>{t("shortcuts.description")}</DialogDescription>
